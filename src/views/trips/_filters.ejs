@@ -1,0 +1,51 @@
+<%# Bộ lọc bên trái. Biến: p, facets %>
+<form id="filterForm" action="/search" method="get" class="filter-card surface" aria-label="Bộ lọc kết quả">
+  <input type="hidden" name="from" value="<%= p.from %>"><input type="hidden" name="from_ref" value="<%= p.from_ref %>">
+  <input type="hidden" name="to" value="<%= p.to %>"><input type="hidden" name="to_ref" value="<%= p.to_ref %>">
+  <input type="hidden" name="date" value="<%= p.date %>"><input type="hidden" name="passengers" value="<%= p.passengers %>">
+  <div class="d-flex justify-content-between align-items-center pb-3 border-bottom">
+    <h2 class="h5 mb-0 d-flex align-items-center gap-2"><%- icon('sliders-horizontal', '', 20) %> Bộ lọc</h2>
+    <a class="small" href="<%= qs({ from: p.from, from_ref: p.from_ref, to: p.to, to_ref: p.to_ref, date: p.date, passengers: p.passengers }) %>" id="resetFilters">Đặt lại</a>
+  </div>
+  <% const lo = facets.price_min, hi = facets.price_max; const curMin = p.price_min !== null ? p.price_min : lo; const curMax = p.price_max !== null ? p.price_max : hi; %>
+  <fieldset class="filter-group">
+    <legend>Khoảng giá vé</legend>
+    <% if (hi > lo) { %>
+    <div class="range-wrap" data-range data-lo="<%= lo %>" data-hi="<%= hi %>">
+      <input type="range" min="<%= lo %>" max="<%= hi %>" step="10000" value="<%= curMin %>" data-range-min aria-label="Giá thấp nhất">
+      <input type="range" min="<%= lo %>" max="<%= hi %>" step="10000" value="<%= curMax %>" data-range-max aria-label="Giá cao nhất">
+      <input type="hidden" name="price_min" value="<%= p.price_min !== null ? p.price_min : '' %>">
+      <input type="hidden" name="price_max" value="<%= p.price_max !== null ? p.price_max : '' %>">
+    </div>
+    <div class="d-flex justify-content-between small text-muted-2"><span data-range-min-label><%= fmtMoney(curMin) %></span><span data-range-max-label><%= fmtMoney(curMax) %></span></div>
+    <% } else { %><div class="small text-muted-2">Tất cả chuyến cùng mức giá <%= hi ? fmtMoney(hi) : '' %>.</div><% } %>
+  </fieldset>
+  <fieldset class="filter-group">
+    <legend>Giờ khởi hành</legend>
+    <% [['0-6','00:00 – 06:00'],['6-12','06:00 – 12:00'],['12-18','12:00 – 18:00'],['18-24','18:00 – 24:00']].forEach(function (s) { %>
+    <div class="form-check"><input class="form-check-input" type="checkbox" name="slot" value="<%= s[0] %>" id="slot<%= s[0] %>" <%= p.slots.includes(s[0]) ? 'checked' : '' %>><label class="form-check-label" for="slot<%= s[0] %>"><%= s[1] %></label></div>
+    <% }); %>
+  </fieldset>
+  <fieldset class="filter-group">
+    <legend>Loại xe</legend>
+    <% [['sleeper','Giường nằm'],['limousine','Limousine'],['seat','Ghế ngồi']].forEach(function (s) { %>
+    <div class="form-check"><input class="form-check-input" type="checkbox" name="bus_type" value="<%= s[0] %>" id="bt<%= s[0] %>" <%= p.bus_types.includes(s[0]) ? 'checked' : '' %>><label class="form-check-label" for="bt<%= s[0] %>"><%= s[1] %></label></div>
+    <% }); %>
+  </fieldset>
+  <% if (facets.operators.length) { %>
+  <fieldset class="filter-group">
+    <legend>Nhà xe</legend>
+    <% facets.operators.forEach(function (o, i) { %>
+    <div class="form-check"><input class="form-check-input" type="checkbox" name="operator" value="<%= o.name %>" id="op<%= i %>" <%= p.operators.includes(o.name) ? 'checked' : '' %>><label class="form-check-label" for="op<%= i %>"><%= o.name %> <span class="text-muted-2">(<%= o.count %>)</span></label></div>
+    <% }); %>
+  </fieldset>
+  <% } %>
+  <fieldset class="filter-group border-0 pb-0">
+    <legend>Thời gian di chuyển</legend>
+    <select class="form-select form-select-sm" name="duration" aria-label="Thời gian di chuyển">
+      <option value="">Tất cả</option>
+      <% [['lt3','Dưới 3 giờ'],['3-6','3 – 6 giờ'],['6-9','6 – 9 giờ'],['gt9','Trên 9 giờ']].forEach(function (d) { %><option value="<%= d[0] %>" <%= p.duration === d[0] ? 'selected' : '' %>><%= d[1] %></option><% }); %>
+    </select>
+  </fieldset>
+  <noscript><button class="btn btn-primary w-100 mt-3" type="submit">Áp dụng bộ lọc</button></noscript>
+</form>

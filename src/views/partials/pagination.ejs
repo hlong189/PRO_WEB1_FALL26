@@ -1,0 +1,13 @@
+<%# Mock partials/pagination %>
+<% const page = (typeof pg !== 'undefined' && pg.page) || 1; const totalPages = Math.ceil(((typeof pg !== 'undefined' && pg.total) || 1) / ((typeof pg !== 'undefined' && pg.limit) || 10)) || 1; %>
+<nav aria-label="Phân trang" class="pagination-nav">
+  <ul class="pagination pagination-sm mb-0">
+    <li class="page-item <%= page <= 1 ? 'disabled' : '' %>">
+      <a class="page-link" href="<%= typeof qs !== 'undefined' ? qs({ ...baseQuery, page: page - 1 }) : '#' %>">Trước</a>
+    </li>
+    <li class="page-item active"><span class="page-link"><%= page %> / <%= totalPages %></span></li>
+    <li class="page-item <%= page >= totalPages ? 'disabled' : '' %>">
+      <a class="page-link" href="<%= typeof qs !== 'undefined' ? qs({ ...baseQuery, page: page + 1 }) : '#' %>">Sau</a>
+    </li>
+  </ul>
+</nav>

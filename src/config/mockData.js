@@ -1,0 +1,190 @@
+'use strict';
+
+// Mock data cho standalone server
+const MOCK_ROUTES = [
+  { id: 1, name: 'TP. Hồ Chí Minh - Đà Lạt', estimated_duration_minutes: 390, distance_km: 305 },
+  { id: 2, name: 'TP. Hồ Chí Minh - Nha Trang', estimated_duration_minutes: 480, distance_km: 430 },
+  { id: 3, name: 'Hà Nội - Sa Pa', estimated_duration_minutes: 330, distance_km: 315 },
+];
+
+const MOCK_BUSES = [
+  { id: 1, license_plate: '51B-123.45', operator: 'Phương Trang FUTA', bus_type: 'sleeper', seat_count: 40, status: 'active' },
+  { id: 2, license_plate: '51B-888.88', operator: 'Thành Bưởi', bus_type: 'limousine', seat_count: 34, status: 'active' },
+  { id: 3, license_plate: '79B-999.99', operator: 'Cúc Tùng Limousine', bus_type: 'limousine', seat_count: 22, status: 'active' },
+];
+
+const MOCK_STATIONS = [
+  { id: 1, name: 'Bến xe Miền Đông', province: 'TP. Hồ Chí Minh', address: '292 Đinh Bộ Lĩnh' },
+  { id: 2, name: 'Bến xe Liên Tỉnh Đà Lạt', province: 'Lâm Đồng', address: '01 Tô Hiến Thành' },
+  { id: 3, name: 'Bến xe Phía Nam Nha Trang', province: 'Khánh Hòa', address: 'Km số 6 đường 23/10' },
+];
+
+const MOCK_STOPS = [
+  { id: 1, name: 'Bến xe Miền Đông', station_name: 'Bến xe Miền Đông', province: 'TP. Hồ Chí Minh', stop_type: 'pickup' },
+  { id: 2, name: 'Trạm dừng chân Madagui', station_name: 'Trạm Madagui', province: 'Lâm Đồng', stop_type: 'rest' },
+  { id: 3, name: 'Bến xe Liên Tỉnh Đà Lạt', station_name: 'Bến xe Liên Tỉnh Đà Lạt', province: 'Lâm Đồng', stop_type: 'dropoff' },
+];
+
+let tripsData = [
+  {
+    id: 1,
+    trip_code: 'BT-2811-01',
+    route_id: 1,
+    route_name: 'TP. Hồ Chí Minh - Đà Lạt',
+    origin_name: 'Bến xe Miền Đông',
+    origin_province: 'TP. Hồ Chí Minh',
+    destination_name: 'Bến xe Liên Tỉnh Đà Lạt',
+    destination_province: 'Lâm Đồng',
+    departure_at: new Date('2026-11-28T22:00:00+07:00'),
+    arrival_at: new Date('2026-11-29T05:00:00+07:00'),
+    duration_minutes: 420,
+    base_price: 300000,
+    status: 'active',
+    operator: 'Phương Trang FUTA',
+    bus_name: 'Xe FUTA giường nằm',
+    bus_type: 'sleeper',
+    license_plate: '51B-123.45',
+    seat_count: 40,
+    available_seats: 12,
+    rest_count: 1,
+    amenities: ['wifi', 'water', 'usb', 'blanket'],
+    stops: [
+      { id: 1, stop_id: 1, stop_name: 'Bến xe Miền Đông', stop_address: '292 Đinh Bộ Lĩnh, Bình Thạnh', station_name: 'Bến xe Miền Đông', stop_type: 'pickup', stop_order: 1, scheduled_at: new Date('2026-11-28T22:00:00+07:00'), rest_minutes: 0 },
+      { id: 2, stop_id: 2, stop_name: 'Trạm dừng Madagui', stop_address: 'Km 152 QL20, Đạ Huoai', station_name: 'Madagui', stop_type: 'rest', stop_order: 2, scheduled_at: new Date('2026-11-29T01:30:00+07:00'), rest_minutes: 20 },
+      { id: 3, stop_id: 3, stop_name: 'Bến xe Liên Tỉnh Đà Lạt', stop_address: '01 Tô Hiến Thành, P.3', station_name: 'Bến xe Đà Lạt', stop_type: 'dropoff', stop_order: 3, scheduled_at: new Date('2026-11-29T05:00:00+07:00'), rest_minutes: 0 },
+    ],
+    staff: [{ id: 1, full_name: 'Nguyễn Văn Tài (Tài xế)', email: 'taixe1@nhaxe.vn' }],
+    active_bookings: 5,
+    passengers: 28,
+  },
+  {
+    id: 2,
+    trip_code: 'BT-2811-02',
+    route_id: 1,
+    route_name: 'TP. Hồ Chí Minh - Đà Lạt',
+    origin_name: 'Bến xe Miền Đông',
+    origin_province: 'TP. Hồ Chí Minh',
+    destination_name: 'Bến xe Liên Tỉnh Đà Lạt',
+    destination_province: 'Lâm Đồng',
+    departure_at: new Date('2026-11-28T23:30:00+07:00'),
+    arrival_at: new Date('2026-11-29T06:00:00+07:00'),
+    duration_minutes: 390,
+    base_price: 380000,
+    status: 'active',
+    operator: 'Thành Bưởi',
+    bus_name: 'Limousine Phòng Nằm',
+    bus_type: 'limousine',
+    license_plate: '51B-888.88',
+    seat_count: 34,
+    available_seats: 4,
+    rest_count: 1,
+    amenities: ['wifi', 'water', 'usb', 'blanket', 'tv'],
+    stops: [
+      { id: 4, stop_id: 1, stop_name: 'VP 266 Lê Hồng Phong', stop_address: '266 Lê Hồng Phong, Q.5', station_name: 'VP Quận 5', stop_type: 'pickup', stop_order: 1, scheduled_at: new Date('2026-11-28T23:30:00+07:00'), rest_minutes: 0 },
+      { id: 5, stop_id: 3, stop_name: 'Bến xe Đà Lạt', stop_address: '01 Tô Hiến Thành', station_name: 'Bến xe Đà Lạt', stop_type: 'dropoff', stop_order: 2, scheduled_at: new Date('2026-11-29T06:00:00+07:00'), rest_minutes: 0 },
+    ],
+    staff: [],
+    active_bookings: 8,
+    passengers: 30,
+  },
+  {
+    id: 3,
+    trip_code: 'BT-2811-03',
+    route_id: 2,
+    route_name: 'TP. Hồ Chí Minh - Nha Trang',
+    origin_name: 'Bến xe Miền Đông',
+    origin_province: 'TP. Hồ Chí Minh',
+    destination_name: 'Bến xe Phía Nam Nha Trang',
+    destination_province: 'Khánh Hòa',
+    departure_at: new Date('2026-11-28T20:00:00+07:00'),
+    arrival_at: new Date('2026-11-29T04:30:00+07:00'),
+    duration_minutes: 510,
+    base_price: 450000,
+    status: 'active',
+    operator: 'Cúc Tùng Limousine',
+    bus_name: 'Cúc Tùng VIP',
+    bus_type: 'limousine',
+    license_plate: '79B-999.99',
+    seat_count: 22,
+    available_seats: 0,
+    rest_count: 1,
+    amenities: ['wifi', 'water', 'usb'],
+    stops: [],
+    staff: [],
+    active_bookings: 10,
+    passengers: 22,
+  },
+  {
+    id: 4,
+    trip_code: 'BT-2811-04',
+    route_id: 1,
+    route_name: 'TP. Hồ Chí Minh - Đà Lạt',
+    origin_name: 'Bến xe Miền Đông',
+    origin_province: 'TP. Hồ Chí Minh',
+    destination_name: 'Bến xe Liên Tỉnh Đà Lạt',
+    destination_province: 'Lâm Đồng',
+    departure_at: new Date('2026-11-28T13:00:00+07:00'),
+    arrival_at: new Date('2026-11-28T20:00:00+07:00'),
+    duration_minutes: 420,
+    base_price: 280000,
+    status: 'departed',
+    operator: 'Phương Trang FUTA',
+    bus_name: 'Xe FUTA giường nằm',
+    bus_type: 'sleeper',
+    license_plate: '51B-123.45',
+    seat_count: 40,
+    available_seats: 0,
+    rest_count: 1,
+    amenities: ['wifi', 'water'],
+    stops: [],
+    staff: [],
+    active_bookings: 12,
+    passengers: 40,
+  },
+  {
+    id: 5,
+    trip_code: 'BT-2911-01',
+    route_id: 3,
+    route_name: 'Hà Nội - Sa Pa',
+    origin_name: 'Bến xe Mỹ Đình',
+    origin_province: 'Hà Nội',
+    destination_name: 'Bến xe Sa Pa',
+    destination_province: 'Lào Cai',
+    departure_at: new Date('2026-11-29T07:00:00+07:00'),
+    arrival_at: new Date('2026-11-29T12:30:00+07:00'),
+    duration_minutes: 330,
+    base_price: 350000,
+    status: 'draft',
+    operator: 'Inter Bus Lines',
+    bus_name: 'Inter Bus Cabin',
+    bus_type: 'sleeper',
+    license_plate: '29B-444.44',
+    seat_count: 24,
+    available_seats: 24,
+    rest_count: 0,
+    amenities: ['wifi', 'water', 'usb'],
+    stops: [],
+    staff: [],
+    active_bookings: 0,
+    passengers: 0,
+  },
+];
+
+module.exports = {
+  MOCK_ROUTES,
+  MOCK_BUSES,
+  MOCK_STATIONS,
+  MOCK_STOPS,
+  getTrips: () => tripsData,
+  addTrip: (t) => {
+    t.id = tripsData.length + 1;
+    t.trip_code = `BT-${String(Date.now()).slice(-6)}`;
+    tripsData.push(t);
+    return t.id;
+  },
+  updateTripStatus: (id, status) => {
+    const t = tripsData.find(x => x.id === Number(id));
+    if (t) t.status = status;
+    return t;
+  }
+};

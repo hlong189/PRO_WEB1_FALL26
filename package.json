@@ -1,0 +1,14 @@
+{
+  "name": "tv3-trips-module",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test tests/trips.test.js",
+    "start": "node dev-server.js"
+  },
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-handlebars": "^9.0.6",
+    "joi": "^18.3.2"
+  }
+}

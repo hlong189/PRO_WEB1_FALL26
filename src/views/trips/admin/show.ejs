@@ -1,0 +1,154 @@
+<link rel="stylesheet" href="/css/trips.css">
+<% const t = trip; const order = ['draft', 'active', 'departed', 'completed'];
+   const cur = t.status === 'cancelled' ? -1 : order.indexOf(t.status);
+   const steps = [['Nháp', 'Đang thiết lập'], ['Đang mở bán', 'Cho phép đặt vé'], ['Đã xuất bến', 'Ngừng nhận đặt vé'], ['Hoàn thành', 'Kết thúc chuyến']];
+   const pill = { draft: 'neutral', active: 'success', departed: 'info', completed: 'neutral', cancelled: 'danger' }[t.status];
+   const canEdit = t.status === 'draft' || t.status === 'active'; %>
+<div class="admin-crumb"><a href="/admin/trips">Chuyến xe</a> / <%= t.trip_code %></div>
+<div class="admin-page-head">
+  <div><h1>Chuyến <%= t.trip_code %></h1><p class="text-muted-2 mb-0"><%= t.route_name %> · Khởi hành <%= fmtTime(t.departure_at) %>, <%= fmtDate(t.departure_at) %></p></div>
+  <span class="pill pill-<%= pill %>"><%= statusLabel('trip', t.status) %></span>
+</div>
+
+<% if (t.status === 'cancelled') { %><div class="banner banner-err"><%- icon('circle-x', '', 22) %><div><b>Chuyến đã bị hủy</b>Các đặt chỗ liên quan đã được xử lý theo chính sách hoàn tiền.</div></div><% } %>
+
+<section class="surface card-pad mb-4" aria-label="Trạng thái vận hành">
+  <h2 class="h6 mb-3">Trạng thái vận hành</h2>
+  <ol class="stepper list-unstyled mb-0">
+    <% steps.forEach(function (s, i) { const cls = i === cur ? 'current' : (i < cur ? 'done' : ''); %>
+    <li class="step <%= cls %>" <%= i === cur ? 'aria-current=step' : '' %>><span class="n"><%- i < cur ? icon('check', '', 16) : (i + 1) %></span><span><span class="t d-block"><%= s[0] %></span><span class="d"><%= s[1] %></span></span></li>
+    <% }); %>
+  </ol>
+</section>
+
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <section class="surface card-pad mb-4">
+      <h2 class="h5 mb-3">Thông tin chuyến</h2>
+      <div class="detail-times" style="border-top:0;padding-top:0;margin-top:0">
+        <div><div class="dt-time" style="font-size:1.9rem"><%= fmtTime(t.departure_at) %></div><div class="dt-date mb-2"><%= fmtDate(t.departure_at) %></div><div class="dt-place"><%= t.origin_province %></div><div class="dt-sub"><%= t.origin_name %></div></div>
+        <div class="tt-mid-d"><span><%= fmtDuration(t.duration_minutes) %></span><%- icon('arrow-right', '', 22) %></div>
+        <div><div class="dt-time" style="font-size:1.9rem"><%= fmtTime(t.arrival_at) %></div><div class="dt-date mb-2"><%= fmtDate(t.arrival_at) %><%= nextDayLabel(t.departure_at, t.arrival_at) ? ' · Ngày hôm sau' : '' %></div><div class="dt-place"><%= t.destination_province %></div><div class="dt-sub"><%= t.destination_name %></div></div>
+      </div>
+    </section>
+
+    <section class="surface card-pad mb-4">
+      <h2 class="h5 mb-3">Điểm dừng của chuyến</h2>
+      <% if (!t.stops.length) { %><p class="text-muted-2 mb-0">Chưa thiết lập điểm đón/trả. <% if (canEdit) { %><a href="/admin/trips/<%= t.id %>/edit">Thêm điểm</a><% } %></p><% } else { %>
+      <ol class="list-unstyled mb-0">
+        <% t.stops.forEach(function (s, i) { %>
+        <li class="d-flex align-items-center gap-3 py-2">
+          <span class="stop-num"><%= String(i + 1).padStart(2, '0') %></span>
+          <div class="flex-grow-1"><div class="fw-semibold"><%= s.stop_name %></div><div class="small text-muted-2"><%= s.scheduled_at ? fmtDayMonth(s.scheduled_at) + ' · ' + fmtTime(s.scheduled_at) : 'Chưa đặt giờ' %><%= s.stop_type === 'rest' && s.rest_minutes ? ' · nghỉ ' + s.rest_minutes + ' phút' : '' %></div></div>
+          <span class="role-pill"><%= STOP_TYPE_LABELS[s.stop_type] %></span>
+        </li>
+        <% }); %>
+      </ol>
+      <% } %>
+    </section>
+
+    <section class="surface card-pad mb-4">
+      <h2 class="h5 mb-3">Phương tiện & nhân viên</h2>
+      <div class="row g-3">
+        <div class="col-md-6 d-flex gap-3 align-items-start"><span class="op-icon"><%- icon('bus-front', '', 22) %></span><div><div class="fw-bold fs-5"><%= t.license_plate %></div><div class="text-muted-2"><%= busLabel(t.bus_type, t.seat_count) %><%= t.operator ? ' · ' + t.operator : '' %></div></div></div>
+        <div class="col-md-6"><div class="text-muted-2 small">Nhân viên soát vé</div>
+          <% if (t.staff.length) { %><% t.staff.forEach(function (u) { %><div class="fw-semibold"><%= u.full_name %></div><% }); %><% } else { %><div class="text-muted-2">Chưa phân công</div><% } %></div>
+      </div>
+      <p class="small text-muted-2 mt-3 mb-0">Nhân viên chỉ có quyền thao tác trên chuyến được phân công.</p>
+    </section>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <% if (t.status === 'draft') { %>
+    <section class="surface summary-card">
+      <h2><%= ready ? 'Sẵn sàng mở bán' : 'Chưa sẵn sàng mở bán' %></h2>
+      <div class="text-muted-2 small mt-3">Giá vé cơ bản</div>
+      <div class="big-price" style="font-size:2rem;font-weight:700;color:var(--color-action)"><%= fmtMoney(t.base_price) %></div>
+      <p class="text-muted-2 mt-2">Khi mở bán, hệ thống sẽ khởi tạo <%= t.seat_count %> ghế theo sơ đồ xe đã gán.</p>
+      <form method="post" action="/admin/trips/<%= t.id %>/publish" data-confirm="Mở bán chuyến <%= t.trip_code %>? Khách sẽ thấy chuyến này khi tìm kiếm và có thể đặt vé." data-confirm-ok="Mở bán">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn btn-primary w-100 mb-2" type="submit" <%= ready ? '' : 'disabled' %>>Mở bán chuyến</button>
+      </form>
+      <a class="btn btn-outline-secondary w-100" href="/admin/trips/<%= t.id %>/edit">Chỉnh sửa thông tin</a>
+    </section>
+    <section class="surface summary-card">
+      <h2 class="h5"><%= ready ? 'Điều kiện đã đáp ứng' : 'Điều kiện mở bán' %></h2>
+      <ul class="check-list">
+        <% checks.forEach(function (c) { %><li><span class="<%= c.ok ? 'ok' : 'no' %>"><%- icon(c.ok ? 'check' : 'circle-x', '', 18) %></span><span><%= c.label %><% if (!c.ok) { %> <span class="visually-hidden">(chưa đạt)</span><% } %></span></li><% }); %>
+      </ul>
+    </section>
+    <% } else if (t.status === 'active') { %>
+    <section class="surface summary-card">
+      <h2>Đang mở bán</h2>
+      <div class="big-price mt-2" style="font-size:2rem;font-weight:700;color:var(--color-action)"><%= fmtMoney(t.base_price) %></div>
+      <div class="summary-row mt-2"><span>Ghế còn trống</span><span><%= seatStats.available %> / <%= seatStats.total %></span></div>
+      <div class="summary-row"><span>Ghế đã đặt</span><span><%= seatStats.booked %></span></div>
+      <div class="summary-row"><span>Ghế đang giữ</span><span><%= seatStats.held %></span></div>
+      <div class="summary-row"><span>Đơn đặt chỗ hiệu lực</span><span><%= t.active_bookings %></span></div>
+      <div class="d-grid gap-2 mt-3">
+        <a class="btn btn-outline-primary" href="/trips/<%= t.id %>" target="_blank" rel="noopener">Xem trang khách</a>
+        <a class="btn btn-outline-secondary" href="/admin/trips/<%= t.id %>/edit">Chỉnh sửa thông tin</a>
+        <form method="post" action="/admin/trips/<%= t.id %>/depart" data-confirm="Chuyển chuyến sang &quot;Đã xuất bến&quot;? Khách sẽ không thể đặt thêm vé." data-confirm-ok="Xác nhận xuất bến"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-primary w-100" type="submit">Xác nhận xuất bến</button></form>
+      </div>
+    </section>
+    <% } else if (t.status === 'departed') { %>
+    <section class="surface summary-card">
+      <h2>Chuyến đang chạy</h2>
+      <p class="text-muted-2 mt-2">Đã ngừng nhận đặt vé. Hãy đánh dấu hoàn thành khi xe tới điểm trả cuối.</p>
+      <div class="summary-row"><span>Ghế đã đặt</span><span><%= seatStats.booked %> / <%= seatStats.total %></span></div>
+      <form method="post" action="/admin/trips/<%= t.id %>/complete" data-confirm="Đánh dấu chuyến đã hoàn thành?" data-confirm-ok="Hoàn thành"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-primary w-100 mt-3" type="submit">Đánh dấu hoàn thành</button></form>
+    </section>
+    <% } else { %>
+    <section class="surface summary-card">
+      <h2><%= t.status === 'completed' ? 'Chuyến đã hoàn thành' : 'Chuyến đã hủy' %></h2>
+      <div class="summary-row mt-2"><span>Giá vé cơ bản</span><span><%= fmtMoney(t.base_price) %></span></div>
+      <div class="summary-row"><span>Ghế đã đặt</span><span><%= seatStats.booked %> / <%= seatStats.total %></span></div>
+      <p class="small text-muted-2 mb-0 mt-2">Chuyến ở trạng thái này không thể chỉnh sửa.</p>
+    </section>
+    <% } %>
+
+    <% if (t.status === 'draft' || t.status === 'active') { %>
+    <section class="danger-card">
+      <div class="t mb-1">Hủy chuyến này</div>
+      <div class="small text-muted-2 mb-3">Thao tác cần được xác nhận.</div>
+      <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#cancelTripModal">Hủy chuyến</button>
+    </section>
+    <% } %>
+  </div>
+</div>
+
+<div class="banner banner-info mt-4 align-items-center">
+  <%- icon(t.status === 'draft' ? 'lock' : 'info', '', 20) %>
+  <span><% if (t.status === 'draft') { %>Chuyến nháp chưa xuất hiện trong kết quả tìm kiếm và chưa cho phép đặt vé.<% } else if (t.status === 'active') { %>Chuyến đang hiển thị với khách. Khi đã có đơn đặt vé, tuyến, xe và giờ chạy được khóa.<% } else { %>Tất cả thời gian hiển thị theo múi giờ Việt Nam (UTC+7).<% } %></span>
+</div>
+
+<% if (t.status === 'draft' || t.status === 'active') { %>
+<div class="modal fade" id="cancelTripModal" tabindex="-1" aria-labelledby="cancelTripTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content p-2">
+    <form method="post" action="/admin/trips/<%= t.id %>/cancel" id="cancelTripForm" data-no-confirm>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="modal-body">
+        <div class="d-flex justify-content-between align-items-start mb-3"><span class="modal-icon-red"><%- icon('triangle-alert', '', 24) %></span><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+        <h2 class="h4" id="cancelTripTitle">Hủy chuyến <%= t.trip_code %>?</h2>
+        <p class="text-muted-2">Thao tác này sẽ dừng mở bán chuyến xe.</p>
+        <div class="p-3 mb-3" style="background:#F5F7FA;border:1px solid var(--color-border);border-radius:12px">
+          <div class="fw-bold text-primary"><%= t.route_name %></div>
+          <div class="text-muted-2"><%= fmtTime(t.departure_at) %>, <%= fmtDate(t.departure_at) %> · Xe <%= t.license_plate %></div>
+          <div class="small text-muted-2 mt-1"><%= preview.bookings %> đặt chỗ liên quan · <%= preview.passengers %> hành khách</div>
+        </div>
+        <% if (preview.bookings > 0) { %>
+        <div class="banner banner-warn mb-3"><div><b>Các đặt chỗ liên quan sẽ bị hủy.</b>Đơn đã thanh toán (<%= preview.paid %>) được hoàn tiền đầy đủ. Hãy kiểm tra kỹ trước khi xác nhận.</div></div>
+        <% } %>
+        <label class="form-label" for="cancelReason">Lý do hủy (tùy chọn)</label>
+        <input class="form-control mb-3" id="cancelReason" name="reason" maxlength="200" placeholder="Ví dụ: xe gặp sự cố kỹ thuật">
+        <div class="form-check"><input class="form-check-input" type="checkbox" name="confirm" id="cancelConfirm"><label class="form-check-label" for="cancelConfirm">Tôi hiểu và xác nhận hủy chuyến này.</label></div>
+      </div>
+      <div class="modal-footer border-0 pt-0 gap-2">
+        <button type="button" class="btn btn-outline-secondary flex-fill" data-bs-dismiss="modal">Giữ chuyến</button>
+        <button type="submit" class="btn btn-danger flex-fill" id="cancelSubmit" disabled>Xác nhận hủy chuyến</button>
+      </div>
+    </form>
+  </div></div>
+</div>
+<script src="/js/trips/admin-show.js"></script>
+<% } %>

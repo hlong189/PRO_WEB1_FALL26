@@ -1,0 +1,9 @@
+<%# Mock partials/empty-state %>
+<div class="surface p-5 text-center text-muted">
+  <div class="fs-1 mb-2">📭</div>
+  <h4 class="h5 text-dark"><%= typeof emptyTitle !== 'undefined' ? emptyTitle : 'Không có dữ liệu' %></h4>
+  <p class="small text-muted mb-3"><%= typeof emptyText !== 'undefined' ? emptyText : '' %></p>
+  <% if (typeof emptyAction !== 'undefined' && emptyAction && emptyAction.href) { %>
+    <a href="<%= emptyAction.href %>" class="btn btn-primary btn-sm"><%= emptyAction.label %></a>
+  <% } %>
+</div>
