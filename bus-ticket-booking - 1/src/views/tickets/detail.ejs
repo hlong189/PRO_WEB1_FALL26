@@ -1,0 +1,104 @@
+
+<div class="ticket-detail-page">
+    <a href="/tickets" class="ticket-back">← Quay lại vé của tôi</a>
+
+    <div class="ticket-paper">
+        <div class="ticket-paper-header">
+            <div>
+                <span class="tickets-subtitle">BUS TICKET BOOKING</span>
+                <h1>VÉ ĐIỆN TỬ</h1>
+            </div>
+
+            <span class="ticket-status <%= ticket.status %>">
+                <%= ticket.status === 'valid'
+                    ? 'Còn hiệu lực'
+                    : ticket.status === 'checked_in'
+                    ? 'Đã sử dụng'
+                    : 'Đã hủy' %>
+            </span>
+        </div>
+
+        <div class="ticket-code">
+            <span>MÃ VÉ</span>
+            <h2><%= ticket.ticket_code %></h2>
+        </div>
+
+        <div class="ticket-route">
+            <div>
+                <span>TUYẾN XE</span>
+                <h3><%= ticket.route_name %></h3>
+            </div>
+        </div>
+
+        <div class="ticket-information">
+            <div>
+                <span>Hành khách</span>
+                <strong><%= ticket.passenger_name %></strong>
+            </div>
+
+            <div>
+                <span>Số điện thoại</span>
+                <strong><%= ticket.passenger_phone %></strong>
+            </div>
+
+            <div>
+                <span>Điểm đón</span>
+                <strong><%= ticket.pickup_name %></strong>
+            </div>
+
+            <div>
+                <span>Điểm trả</span>
+                <strong><%= ticket.dropoff_name %></strong>
+            </div>
+
+            <div>
+                <span>Ghế</span>
+                <strong><%= ticket.seat_number %></strong>
+            </div>
+
+            <div>
+                <span>Giá vé</span>
+                <strong>
+                    <%= Number(ticket.price).toLocaleString('vi-VN') %> đ
+                </strong>
+            </div>
+
+            <div>
+                <span>Ngày khởi hành</span>
+                <strong>
+                    <%= new Date(ticket.departure_at).toLocaleString('vi-VN') %>
+                </strong>
+            </div>
+
+            <div>
+                <span>Ngày phát hành vé</span>
+                <strong>
+                    <%= new Date(ticket.issued_at).toLocaleString('vi-VN') %>
+                </strong>
+            </div>
+
+            <div>
+                <span>Ngày thanh toán</span>
+                <strong>
+                    <%= ticket.paid_at
+                        ? new Date(ticket.paid_at).toLocaleString('vi-VN')
+                        : 'Đang cập nhật' %>
+                </strong>
+            </div>
+        </div>
+
+        <div class="ticket-qr">
+            <img src="<%= ticket.qrCode %>" alt="QR code vé xe">
+            <p>Đưa mã QR này cho nhân viên khi lên xe.</p>
+            <small><%= ticket.ticket_code %></small>
+        </div>
+
+        <div class="ticket-footer">
+            Vui lòng có mặt tại điểm đón đúng giờ khởi hành.
+        </div>
+    </div>
+
+    <button class="ticket-btn" onclick="window.print()">
+        In vé
+    </button>
+</div>

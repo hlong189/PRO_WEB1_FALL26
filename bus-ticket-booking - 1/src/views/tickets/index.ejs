@@ -1,0 +1,53 @@
+
+<div class="tickets-page">
+    <div class="tickets-heading">
+        <div>
+            <span class="tickets-subtitle">TÀI KHOẢN CỦA BẠN</span>
+            <h1>Vé của tôi</h1>
+            <p>Quản lý và xem thông tin các vé xe đã đặt.</p>
+        </div>
+    </div>
+
+    <% if (!tickets || tickets.length === 0) { %>
+        <div class="ticket-empty">
+            <h3>Bạn chưa có vé nào</h3>
+            <p>Những vé đã thanh toán thành công sẽ hiển thị tại đây.</p>
+            <a href="/trips" class="ticket-btn">Tìm chuyến xe</a>
+        </div>
+    <% } else { %>
+        <div class="ticket-list">
+            <% tickets.forEach(ticket => { %>
+                <div class="ticket-card">
+                    <div class="ticket-card-top">
+                        <div>
+                            <span class="ticket-label">MÃ VÉ</span>
+                            <h3><%= ticket.ticket_code %></h3>
+                        </div>
+
+                        <span class="ticket-status <%= ticket.status %>">
+                            <%= ticket.status === 'valid'
+                                ? 'Còn hiệu lực'
+                                : ticket.status === 'checked_in'
+                                ? 'Đã sử dụng'
+                                : 'Đã hủy' %>
+                        </span>
+                    </div>
+
+                    <div class="ticket-card-info">
+                        <h4><%= ticket.route_name %></h4>
+                        <p>Hành khách: <%= ticket.passenger_name %></p>
+                        <p>Ghế: <%= ticket.seat_number %></p>
+                        <p>
+                            Khởi hành:
+                            <%= new Date(ticket.departure_at).toLocaleString('vi-VN') %>
+                        </p>
+                    </div>
+
+                    <a href="/tickets/<%= ticket.id %>" class="ticket-detail-btn">
+                        Xem vé chi tiết →
+                    </a>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+</div>

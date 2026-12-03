@@ -1,0 +1,33 @@
+{
+    "name": "bus-ticket-booking",
+    "version": "1.0.0",
+    "description": "Bus Ticket Booking System",
+    "main": "src/server.js",
+    "scripts": {
+        "start": "node src/server.js",
+        "dev": "node --watch src/server.js"
+    },
+    "dependencies": {
+        "bcrypt": "^6.0.0",
+        "bootstrap": "^5.3.9",
+        "chart.js": "^4.6.2",
+        "connect-flash": "^0.1.1",
+        "connect-pg-simple": "^10.0.0",
+        "cookie-parser": "^1.4.7",
+        "csrf-csrf": "^4.1.0",
+        "dotenv": "^18.0.10",
+        "ejs": "^3.1.10",
+        "express": "^5.3.0",
+        "express-ejs-layouts": "^2.5.1",
+        "express-rate-limit": "^8.7.5",
+        "express-session": "^1.19.0",
+        "helmet": "^8.3.0",
+        "joi": "^18.3.2",
+        "morgan": "^1.12.1",
+        "node-cron": "^4.6.0",
+        "node-pg-migrate": "^9.0.0",
+        "nodemailer": "^10.6.3",
+        "pg": "^8.23.1",
+        "qrcode": "^1.5.4"
+    }
+}
