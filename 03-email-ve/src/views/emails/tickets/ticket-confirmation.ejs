@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vé điện tử</title></head>
+<body style="margin:0;padding:0;background:#F8FAFC;font-family:'Be Vietnam Pro',Arial,sans-serif;color:#0F172A;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F8FAFC;padding:24px 0;">
+    <tr><td align="center">
+      <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;">
+        <tr><td style="background:#12305A;color:#FFFFFF;padding:20px 24px;border-radius:12px 12px 0 0;">
+          <div style="font-size:20px;font-weight:600;">Đặt vé thành công</div>
+          <div style="font-size:14px;margin-top:4px;">Mã đặt chỗ: <strong style="letter-spacing:1px;"><%= booking.booking_code %></strong></div>
+        </td></tr>
+        <tr><td style="padding:24px;">
+          <p style="margin:0 0 12px;font-size:16px;">Xin chào <%= booking.contact_name %>,</p>
+          <p style="margin:0 0 16px;font-size:14px;color:#475569;">Cảm ơn bạn đã đặt vé. Dưới đây là vé điện tử của bạn. Vui lòng đưa mã QR cho nhân viên khi lên xe.</p>
+          <table role="presentation" width="100%" style="font-size:14px;margin-bottom:16px;">
+            <tr><td style="color:#475569;width:140px;">Tuyến</td><td><strong><%= booking.route_name %></strong></td></tr>
+            <tr><td style="color:#475569;">Khởi hành</td><td><strong><%= tickets[0].departureText %></strong> (giờ Việt Nam)</td></tr>
+            <tr><td style="color:#475569;">Điểm đón</td><td><%= booking.pickup_name %> – <%= booking.pickup_address %></td></tr>
+            <tr><td style="color:#475569;">Điểm trả</td><td><%= booking.dropoff_name %> – <%= booking.dropoff_address %></td></tr>
+            <tr><td style="color:#475569;">Biển số xe</td><td><%= booking.license_plate %></td></tr>
+            <tr><td style="color:#475569;">Tổng tiền</td><td><strong><%= totalText %></strong></td></tr>
+          </table>
+          <% tickets.forEach(function(t){ %>
+          <table role="presentation" width="100%" style="border:1px solid #E2E8F0;border-radius:12px;margin-bottom:12px;">
+            <tr>
+              <td style="padding:16px;font-size:14px;vertical-align:top;">
+                <div style="font-size:12px;color:#64748B;">Mã vé</div>
+                <div style="font-size:18px;font-weight:600;letter-spacing:1px;"><%= t.ticket_code %></div>
+                <div style="margin-top:8px;">Hành khách: <strong><%= t.passenger_name %></strong></div>
+                <div>Ghế: <strong><%= t.seat_number %></strong> · Giá: <%= t.priceText %></div>
+              </td>
+              <td style="padding:16px;width:140px;" align="center">
+                <img src="cid:<%= t.cid %>" width="120" height="120" alt="Mã QR vé <%= t.ticket_code %>" style="display:block;">
+              </td>
+            </tr>
+          </table>
+          <% }) %>
+          <p style="font-size:12px;color:#64748B;margin:16px 0 0;">Tra cứu hoặc hủy vé theo chính sách tại <%= baseUrl %>/bookings/lookup bằng mã đặt chỗ và email/SĐT liên hệ.</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
