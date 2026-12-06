@@ -1,0 +1,34 @@
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:16px;">
+      <div class="modal-header">
+        <h5 class="modal-title fw-semibold">Xác nhận thao tác</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-secondary">Bạn có chắc chắn muốn xóa bản ghi này? Hệ thống sẽ chặn xóa nếu dữ liệu đang được sử dụng.</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-delete">Xác nhận xóa</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  let pendingDeleteUrl = null;
+  function confirmDelete(url) {
+    pendingDeleteUrl = url;
+    new bootstrap.Modal(document.getElementById('confirmDeleteModal')).show();
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('btn-confirm-delete')?.addEventListener('click', async () => {
+      if (!pendingDeleteUrl) return;
+      try {
+        await apiRequest(pendingDeleteUrl, 'DELETE');
+        window.location.reload();
+      } catch (err) {
+        bootstrap.Modal.getInstance(document.getElementById('confirmDeleteModal')).hide();
+        showAlert(err.message, 'danger');
+      }
+    });
+  });
+</script>

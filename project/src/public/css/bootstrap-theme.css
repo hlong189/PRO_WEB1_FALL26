@@ -1,0 +1,102 @@
+:root {
+  --bs-primary: var(--color-primary-600);
+  --bs-primary-rgb: 37, 99, 235;
+  --bs-body-font-family: var(--font-family-base);
+  --bs-body-bg: var(--color-background);
+  --bs-body-color: var(--color-text-primary);
+  --bs-border-color: var(--color-border);
+  --bs-border-radius: var(--radius-md);
+}
+
+.admin-sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background-color: var(--color-primary-900);
+  color: var(--color-white);
+}
+
+.admin-sidebar .nav-link {
+  color: rgba(255, 255, 255, 0.82);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: var(--font-size-sm);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background-color 0.15s ease;
+}
+
+.admin-sidebar .nav-link:hover,
+.admin-sidebar .nav-link.active {
+  background-color: var(--color-primary-700);
+  color: var(--color-white);
+  font-weight: 500;
+}
+
+.card-ds {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn {
+  height: 40px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-sm {
+  height: 32px;
+  padding: 0 12px;
+}
+
+.btn-primary {
+  background-color: var(--color-primary-600);
+  border-color: var(--color-primary-600);
+}
+
+.btn-accent {
+  background-color: var(--color-accent-600);
+  border-color: var(--color-accent-600);
+  color: var(--color-white);
+}
+
+.form-control,
+.form-select {
+  height: 44px;
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+}
+
+.form-label {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.table thead th {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  padding: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table tbody td {
+  padding: 12px;
+  font-size: var(--font-size-sm);
+  vertical-align: middle;
+}
+
+.badge-ds-success { background: var(--color-success-bg); color: var(--color-success); }
+.badge-ds-warning { background: var(--color-warning-bg); color: var(--color-warning); }
+.badge-ds-danger  { background: var(--color-danger-bg); color: var(--color-danger); }
+.badge-ds-info    { background: var(--color-info-bg); color: var(--color-info); }
+.badge-ds-muted   { background: var(--color-surface-muted); color: var(--color-text-secondary); }

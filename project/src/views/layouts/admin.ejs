@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Quản trị Bus Ticket</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/design-tokens.css">
+  <link rel="stylesheet" href="/css/bootstrap-theme.css">
+</head>
+<body>
+  <div class="d-flex">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar p-3 d-flex flex-column flex-shrink-0">
+      <div class="d-flex align-items-center gap-2 px-2 py-3 mb-3 border-bottom border-secondary">
+        <svg width="24" height="24" class="text-warning"><use href="/img/icons.svg#bus"/></svg>
+        <span class="fw-bold fs-6 tracking-tight">BusTicket Admin</span>
+      </div>
+
+      <small class="text-uppercase px-2 mb-2" style="font-size:11px; opacity:0.65;">Vận hành & Danh mục</small>
+      <ul class="nav flex-column gap-1 mb-4">
+        <li class="nav-item"><a href="/admin/stations" class="nav-link"><svg width="18" height="18"><use href="/img/icons.svg#building"/></svg> Bến xe</a></li>
+        <li class="nav-item"><a href="/admin/stops" class="nav-link"><svg width="18" height="18"><use href="/img/icons.svg#map-pin"/></svg> Điểm đón / trả</a></li>
+        <li class="nav-item"><a href="/admin/routes" class="nav-link"><svg width="18" height="18"><use href="/img/icons.svg#route"/></svg> Tuyến đường</a></li>
+        <li class="nav-item"><a href="/admin/seat-layouts" class="nav-link"><svg width="18" height="18"><use href="/img/icons.svg#armchair"/></svg> Sơ đồ ghế</a></li>
+        <li class="nav-item"><a href="/admin/buses" class="nav-link"><svg width="18" height="18"><use href="/img/icons.svg#bus"/></svg> Đội xe khách</a></li>
+      </ul>
+
+      <small class="text-uppercase px-2 mb-2" style="font-size:11px; opacity:0.65;">Nội dung & Chính sách</small>
+      <ul class="nav flex-column gap-1">
+        <li class="nav-item"><a href="/admin/promotions" class="nav-link"><svg width="18" height="18"><use href="/img/icons.svg#tag"/></svg> Khuyến mãi</a></li>
+        <li class="nav-item"><a href="/admin/news" class="nav-link"><svg width="18" height="18"><use href="/img/icons.svg#newspaper"/></svg> Tin tức</a></li>
+        <li class="nav-item"><a href="/admin/faqs" class="nav-link"><svg width="18" height="18"><use href="/img/icons.svg#help-circle"/></svg> Câu hỏi (FAQ)</a></li>
+        <li class="nav-item"><a href="/admin/policies" class="nav-link"><svg width="18" height="18"><use href="/img/icons.svg#shield-check"/></svg> Chính sách & Hủy vé</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-grow-1 d-flex flex-column min-vh-100">
+      <header class="bg-white border-bottom px-4 py-3 d-flex justify-content-between align-items-center">
+        <h1 class="h5 mb-0 fw-semibold"><%= title %></h1>
+        <div class="d-flex align-items-center gap-3">
+          <a href="/policies" target="_blank" class="btn btn-outline-secondary btn-sm">Xem trang khách</a>
+          <span class="badge rounded-pill badge-ds-info px-3 py-2">Admin</span>
+        </div>
+      </header>
+
+      <main class="p-4 flex-grow-1">
+        <%- include('../partials/flash') %>
+        <div id="ajax-alert-box"></div>
+        <%- body %>
+      </main>
+    </div>
+  </div>
+
+  <%- include('../partials/modal-confirm') %>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Đánh dấu menu đang mở
+    document.querySelectorAll('.admin-sidebar .nav-link').forEach(link => {
+      if (window.location.pathname.startsWith(link.getAttribute('href'))) {
+        link.classList.add('active');
+      }
+    });
+
+    // Helper gọi API AJAX thống nhất
+    async function apiRequest(url, method = 'GET', body = null) {
+      const options = {
+        method,
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
+      };
+      if (body) options.body = JSON.stringify(body);
+      const res = await fetch(url, options);
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        const detail = data.errors?.length ? ': ' + data.errors.map(e => e.message).join(', ') : '';
+        throw new Error((data.message || 'Thao tác thất bại') + detail);
+      }
+      return data;
+    }
+
+    function showAlert(message, type = 'danger') {
+      document.getElementById('ajax-alert-box').innerHTML = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+          ${message}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>`;
+    }
+  </script>
+</body>
+</html>

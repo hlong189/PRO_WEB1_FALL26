@@ -1,0 +1,30 @@
+{
+  "name": "bus-ticket-booking",
+  "version": "1.0.0",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "migrate:up": "node-pg-migrate up -m database/migrations --envPath .env",
+    "migrate:down": "node-pg-migrate down -m database/migrations --envPath .env",
+    "seed": "node database/seeds/run.js"
+  },
+  "dependencies": {
+    "connect-flash": "^0.1.1",
+    "connect-pg-simple": "^9.0.1",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-ejs-layouts": "^2.5.1",
+    "express-session": "^1.18.0",
+    "helmet": "^7.1.0",
+    "joi": "^17.13.3",
+    "method-override": "^3.0.0",
+    "morgan": "^1.10.0",
+    "node-pg-migrate": "^7.6.0",
+    "pg": "^8.12.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}

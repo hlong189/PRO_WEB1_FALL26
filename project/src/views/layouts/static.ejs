@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Bus Ticket Booking System</title>
+  <link rel="stylesheet" href="/css/design-tokens.css">
+  <link rel="stylesheet" href="/css/tailwind.css">
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-navy text-white py-4 px-4">
+    <div class="max-w-4xl flex items-center justify-between">
+      <a href="/policies" class="flex items-center gap-2 text-white no-underline font-bold text-lg">
+        <svg width="24" height="24"><use href="/img/icons.svg#bus"/></svg>
+        <span>BusTicket Việt Nam</span>
+      </a>
+      <nav class="flex gap-4 text-sm">
+        <a href="/policies" class="text-white no-underline hover-underline">Chính sách</a>
+        <a href="/faqs" class="text-white no-underline hover-underline">Câu hỏi thường gặp</a>
+        <a href="/admin/stations" class="text-white no-underline hover-underline">Quản trị</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl py-8 px-4">
+    <%- body %>
+  </main>
+
+  <footer class="bg-surface border-t py-4 px-4 text-secondary text-sm">
+    <div class="max-w-4xl flex justify-between">
+      <span>Hệ thống đặt vé xe khách liên tỉnh</span>
+      <span>Hỗ trợ: 1900 1080</span>
+    </div>
+  </footer>
+</body>
+</html>

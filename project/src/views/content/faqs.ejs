@@ -1,0 +1,10 @@
+<h1 class="text-3xl font-bold mb-6">Câu hỏi thường gặp (FAQ)</h1>
+<div class="space-y-4">
+  <% faqs.forEach(f => { %>
+    <div class="bg-surface border rounded-lg p-6 shadow-sm">
+      <span class="text-sm font-semibold text-accent"><%= f.category %></span>
+      <h2 class="text-lg font-semibold mb-2"><%= f.question %></h2>
+      <p class="text-secondary"><%= f.answer %></p>
+    </div>
+  <% }) %>
+</div>

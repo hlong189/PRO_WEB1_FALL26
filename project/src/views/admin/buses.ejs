@@ -1,0 +1,38 @@
+<div class="card-ds p-4 mb-4">
+  <h2 class="h6 fw-semibold mb-3">Thêm xe khách mới</h2>
+  <form id="form-bus" class="row g-3">
+    <div class="col-md-3"><label class="form-label">Biển số xe *</label><input type="text" name="license_plate" class="form-control" placeholder="51B-123.45" required></div>
+    <div class="col-md-3"><label class="form-label">Loại xe *</label><input type="text" name="bus_type" class="form-control" placeholder="Giường nằm 34 chỗ" required></div>
+    <div class="col-md-2"><label class="form-label">Hãng xe</label><input type="text" name="brand" class="form-control" placeholder="Thaco"></div>
+    <div class="col-md-2">
+      <label class="form-label">Sơ đồ ghế *</label>
+      <select name="seat_layout_id" class="form-select" required>
+        <% layouts.forEach(l => { %><option value="<%= l.id %>"><%= l.name %> (<%= l.total_seats %>)</option><% }) %>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100 justify-content-center">Thêm xe</button></div>
+  </form>
+</div>
+<div class="card-ds overflow-hidden">
+  <table class="table mb-0">
+    <thead><tr><th>Biển số</th><th>Loại xe</th><th>Sơ đồ ghế</th><th>Số ghế</th><th class="text-end">Thao tác</th></tr></thead>
+    <tbody>
+      <% buses.forEach(b => { %>
+        <tr>
+          <td class="fw-bold tabular-nums"><%= b.license_plate %></td>
+          <td><%= b.bus_type %></td>
+          <td><%= b.layout_name %></td>
+          <td class="tabular-nums"><span class="badge rounded-pill badge-ds-info"><%= b.total_seats %> ghế</span></td>
+          <td class="text-end"><button onclick="confirmDelete('/api/admin/buses/<%= b.id %>')" class="btn btn-outline-danger btn-sm">Xóa</button></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<script>
+  document.getElementById('form-bus').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try { await apiRequest('/api/admin/buses', 'POST', Object.fromEntries(new FormData(e.target))); window.location.reload(); }
+    catch (err) { showAlert(err.message); }
+  });
+</script>
