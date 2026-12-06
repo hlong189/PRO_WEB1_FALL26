@@ -1,0 +1,12 @@
+<button id="chat-toggle" class="btn btn-primary rounded-pill px-4" type="button" aria-controls="chat-panel" aria-expanded="false">Trợ lý ảo</button>
+<section id="chat-panel" aria-label="Trợ lý ảo hỗ trợ khách hàng">
+  <div class="p-3 border-bottom fw-semibold">Trợ lý ảo Bus Ticket</div>
+  <div id="chat-log" aria-live="polite">
+    <div class="chat-msg bot">Xin chào! Mình có thể giúp tìm chuyến, tra cứu vé và giải đáp chính sách.</div>
+  </div>
+  <div class="p-2 border-top d-flex gap-2">
+    <label for="chat-input" class="visually-hidden">Nội dung tin nhắn</label>
+    <input id="chat-input" class="form-control" maxlength="500" placeholder="Nhập câu hỏi...">
+    <button id="chat-send" class="btn btn-primary" type="button">Gửi</button>
+  </div>
+</section>
