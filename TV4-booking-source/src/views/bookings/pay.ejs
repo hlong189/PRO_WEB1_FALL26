@@ -1,0 +1,62 @@
+<% const seatList = bk.seat_numbers.join(', '); const exp = new Date(bk.expires_at).toISOString(); %>
+<link rel="stylesheet" href="/css/bookings.css">
+<div class="container bk-page">
+  <nav aria-label="Đường dẫn" class="crumbs"><a href="/">Trang chủ</a><span>/</span><a href="/trips/<%= bk.trip_id %>">Đặt vé</a><span>/</span><span>Thanh toán</span></nav>
+  <%- include('_stepper', { step: 3 }) %>
+  <h1 class="bk-h1">Thanh toán đặt chỗ</h1>
+  <p class="text-muted-2">Ghế của bạn đã được giữ. Hoàn tất thanh toán trước khi hết thời gian.</p>
+
+  <div class="bk-timer" id="bkTimer" data-expires="<%= exp %>" data-now="<%= serverNow %>" data-reload="/bookings/<%= bk.booking_code %>" role="timer">
+    <span class="d-flex align-items-center gap-2"><%- icon('clock', '', 22) %> <strong>Thời gian giữ ghế còn lại</strong></span>
+    <span class="bk-timer-val" id="bkTimerVal" aria-live="off">--:--</span>
+  </div>
+
+  <form method="post" action="/bookings/<%= bk.booking_code %>/pay" id="payForm">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="row g-4">
+      <div class="col-12 col-lg-8">
+        <section class="surface card-pad mb-4">
+          <h2 class="h5 mb-3">Phương thức thanh toán</h2>
+          <div class="bk-method"><%- icon('shield-check', 'text-action', 26) %><div><strong>Thanh toán giả lập</strong><div class="text-muted-2 small">Dành cho đồ án · Không phát sinh giao dịch thật</div></div></div>
+          <span class="status-badge status-warning mt-3">Chế độ mô phỏng</span>
+          <p class="text-muted-2 small mt-2 mb-0">Không nhập số thẻ, tài khoản ngân hàng hoặc thông tin thanh toán thật.</p>
+        </section>
+        <section class="surface card-pad mb-4">
+          <h2 class="h5 mb-3" id="h-result">Chọn kết quả để kiểm thử</h2>
+          <div class="bk-seg" role="radiogroup" aria-labelledby="h-result">
+            <input type="radio" class="btn-check" name="result" id="r-ok" value="success" checked><label class="btn btn-outline-primary" for="r-ok">Thành công</label>
+            <input type="radio" class="btn-check" name="result" id="r-fail" value="failed"><label class="btn btn-outline-primary" for="r-fail">Thất bại</label>
+          </div>
+          <p class="text-muted-2 small mt-3 mb-0">Đơn chỉ được xác nhận khi nhận kết quả thanh toán thành công.</p>
+        </section>
+        <section class="surface card-pad mb-4">
+          <h2 class="h5">Xác nhận thanh toán <%= fmtMoney(bk.total_amount) %>?</h2>
+          <p class="text-muted-2 small">Bạn đang thanh toán cho <%= bk.items.length %> ghế <%= seatList %> trên chuyến <%= bk.trip.route_name.replace(' - ', ' → ') %>, lúc <%= fmtTime(bk.trip.departure_at) %> ngày <%= fmtDate(bk.trip.departure_at) %>.</p>
+          <button type="submit" class="btn btn-primary w-100 mb-2" id="payBtn">Xác nhận thanh toán giả lập</button>
+          <a class="btn btn-outline-secondary w-100" href="/bookings/<%= bk.booking_code %>/cancel">Hủy đơn & chọn lại ghế</a>
+        </section>
+      </div>
+      <aside class="col-12 col-lg-4">
+        <div class="surface card-pad bk-sticky">
+          <%- statusBadge('booking', bk.status) %>
+          <div class="bk-code"><%= bk.booking_code %></div>
+          <%- include('_route-summary', { trip: bk.trip }) %>
+          <div class="text-muted-2 mb-3"><%= fmtTime(bk.trip.departure_at) %> · <%= fmtDate(bk.trip.departure_at) %></div>
+          <dl class="sp-dl">
+            <dt>Ghế</dt><dd><%= seatList %></dd>
+            <dt>Số hành khách</dt><dd><%= bk.items.length %> người</dd>
+            <dt>Người liên hệ</dt><dd><%= bk.contact_name %></dd>
+            <dt>Số điện thoại</dt><dd><%= bk.contact_phone %></dd>
+          </dl><hr>
+          <dl class="sp-dl">
+            <dt>Giá vé</dt><dd><%= bk.items.length %> × <%= fmtMoney(bk.items[0].price) %></dd>
+            <dt>Phí dịch vụ</dt><dd>0 đ</dd>
+            <dt>Tổng thanh toán</dt><dd><strong><%= fmtMoney(bk.total_amount) %></strong></dd>
+          </dl>
+          <p class="small text-muted-2 mb-0">Hết hạn: đơn tự hết hiệu lực và ghế được giải phóng.</p>
+        </div>
+      </aside>
+    </div>
+  </form>
+  <script src="/js/bookings/pay.js"></script>
+</div>

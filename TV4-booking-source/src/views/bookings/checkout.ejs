@@ -1,0 +1,109 @@
+<% const f = (k) => (old && old[k] !== undefined ? old[k] : ''); const err = (k) => (errors && errors[k]) || '';
+   const pickups = stops.filter((s) => s.stop_type === 'pickup'), dropoffs = stops.filter((s) => s.stop_type === 'dropoff');
+   const seatNums = chosen.map((s) => s.seat_number); %>
+<link rel="stylesheet" href="/css/bookings.css">
+<div class="container bk-page">
+  <nav aria-label="Đường dẫn" class="crumbs"><a href="/">Trang chủ</a><span>/</span><a href="/trips/<%= trip.id %>">Đặt vé</a><span>/</span><span>Thông tin hành khách</span></nav>
+  <%- include('_stepper', { step: 2 }) %>
+  <h1 class="bk-h1">Thông tin hành khách</h1>
+
+  <% if (typeof stateError !== 'undefined' && stateError === 'SEAT_UNAVAILABLE') { %>
+    <%- include('_state-card', { scTone: 'warning', scIcon: 'triangle-alert', scTitle: 'Ghế vừa được người khác giữ', scText: 'Ghế ' + (conflictSeats || []).join(', ') + ' không còn trống. Các thông tin bạn đã nhập vẫn được giữ lại.', scAction: { href: '/trips/' + trip.id + '/seats', label: 'Quay lại chọn ghế' } }) %>
+  <% } else if (typeof stateError !== 'undefined' && stateError === 'TRIP_NOT_BOOKABLE' || !bookable) { %>
+    <%- include('_state-card', { scTone: 'danger', scIcon: 'lock', scTitle: 'Chuyến không còn nhận đặt vé', scText: 'Chuyến đã xuất bến hoặc đã hủy. Vui lòng chọn chuyến khác.', scAction: { href: '/search', label: 'Tìm chuyến khác' } }) %>
+  <% } else if (invalid || !chosen.length) { %>
+    <%- include('_state-card', { scTone: 'warning', scIcon: 'search', scTitle: 'Chưa chọn ghế nào', scText: 'Chọn ít nhất 1 ghế trên sơ đồ để tiếp tục. Tối đa ' + config.seatMaxPerBooking + ' ghế mỗi đơn.', scAction: { href: '/trips/' + trip.id + '/seats', label: 'Chọn ghế' } }) %>
+  <% } else if (unavailable.length) { %>
+    <%- include('_state-card', { scTone: 'warning', scIcon: 'triangle-alert', scTitle: 'Ghế vừa được người khác giữ', scText: 'Ghế ' + unavailable.join(', ') + ' không còn trống. Vui lòng chọn lại ghế.', scAction: { href: '/trips/' + trip.id + '/seats', label: 'Quay lại chọn ghế' } }) %>
+  <% } else { %>
+  <p class="text-muted-2">Kiểm tra thông tin để nhận xác nhận đặt chỗ và vé điện tử.</p>
+  <form method="post" action="/checkout" novalidate id="checkoutForm">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="trip_id" value="<%= trip.id %>">
+    <input type="hidden" name="seats" value="<%= chosen.map((s) => s.trip_seat_id).join(',') %>">
+    <div class="row g-4">
+      <div class="col-12 col-lg-8">
+        <% if (!user) { %>
+        <div class="bk-callout"><strong>Tiếp tục với tư cách khách</strong><span>Không cần đăng nhập. Dùng mã đặt chỗ và email hoặc SĐT để tra cứu. <a href="/login?next=<%= encodeURIComponent(currentUrl) %>">Đăng nhập</a> nếu bạn đã có tài khoản.</span></div>
+        <% } %>
+        <section class="surface card-pad mb-4" aria-labelledby="h-contact">
+          <h2 class="h5 mb-3" id="h-contact">Thông tin liên hệ</h2>
+          <div class="mb-3"><label class="form-label" for="contact_name">Họ và tên *</label>
+            <input class="form-control <%= err('contact_name') ? 'is-invalid' : '' %>" id="contact_name" name="contact_name" autocomplete="name" value="<%= f('contact_name') %>" required aria-describedby="e-contact_name">
+            <%- include('../partials/field-error', { field: 'contact_name' }) %></div>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label" for="contact_phone">Số điện thoại *</label>
+              <input class="form-control <%= err('contact_phone') ? 'is-invalid' : '' %>" id="contact_phone" name="contact_phone" inputmode="tel" autocomplete="tel" value="<%= f('contact_phone') %>" placeholder="0901 234 567" required>
+              <%- include('../partials/field-error', { field: 'contact_phone' }) %></div>
+            <div class="col-md-6"><label class="form-label" for="contact_email">Email *</label>
+              <input class="form-control <%= err('contact_email') ? 'is-invalid' : '' %>" id="contact_email" name="contact_email" type="email" autocomplete="email" value="<%= f('contact_email') %>" placeholder="ten@example.com" required>
+              <%- include('../partials/field-error', { field: 'contact_email' }) %></div>
+          </div>
+          <div class="form-text mt-2">Mã đặt chỗ và xác nhận sẽ được gửi đến email này.</div>
+        </section>
+
+        <section class="surface card-pad mb-4" aria-labelledby="h-pax">
+          <h2 class="h5 mb-3" id="h-pax">Thông tin từng hành khách</h2>
+          <% chosen.forEach(function (s, i) { const pn = (old && old.passengers && old.passengers[s.trip_seat_id]) || {}; %>
+          <fieldset class="pax" data-first="<%= i === 0 ? '1' : '0' %>">
+            <legend class="pax-title">Ghế <%= s.seat_number %> · Hành khách <%= i + 1 %></legend>
+            <% if (i === 0) { %><div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="same_as_contact" name="same_as_contact" <%= f('same_as_contact') === 'on' ? 'checked' : '' %>><label class="form-check-label" for="same_as_contact">Dùng thông tin người liên hệ</label></div><% } %>
+            <div class="row g-3 pax-fields">
+              <div class="col-md-6"><label class="form-label" for="pn<%= s.trip_seat_id %>">Ghế <%= s.seat_number %> · Họ và tên *</label>
+                <input class="form-control <%= err('passengers_' + s.trip_seat_id + '_name') ? 'is-invalid' : '' %>" id="pn<%= s.trip_seat_id %>" name="passengers[<%= s.trip_seat_id %>][name]" value="<%= pn.name || '' %>">
+                <%- include('../partials/field-error', { field: 'passengers_' + s.trip_seat_id + '_name' }) %></div>
+              <div class="col-md-6"><label class="form-label" for="pp<%= s.trip_seat_id %>">Số điện thoại hành khách</label>
+                <input class="form-control <%= err('passengers_' + s.trip_seat_id + '_phone') ? 'is-invalid' : '' %>" id="pp<%= s.trip_seat_id %>" name="passengers[<%= s.trip_seat_id %>][phone]" inputmode="tel" value="<%= pn.phone || '' %>">
+                <%- include('../partials/field-error', { field: 'passengers_' + s.trip_seat_id + '_phone' }) %></div>
+            </div>
+          </fieldset>
+          <% }); %>
+        </section>
+
+        <section class="surface card-pad mb-4" aria-labelledby="h-stops">
+          <h2 class="h5 mb-3" id="h-stops">Điểm đón & điểm trả</h2>
+          <div class="mb-3"><label class="form-label" for="pickup_trip_stop_id">Điểm đón *</label>
+            <select class="form-select <%= err('pickup_trip_stop_id') ? 'is-invalid' : '' %>" id="pickup_trip_stop_id" name="pickup_trip_stop_id">
+              <% pickups.forEach(function (s, i) { %><option value="<%= s.id %>" <%= String(f('pickup_trip_stop_id') || pickups[0].id) === String(s.id) ? 'selected' : '' %>><%= s.scheduled_at ? fmtTime(s.scheduled_at) + ' · ' : '' %><%= s.stop_name %></option><% }); %>
+            </select><%- include('../partials/field-error', { field: 'pickup_trip_stop_id' }) %></div>
+          <div><label class="form-label" for="dropoff_trip_stop_id">Điểm trả *</label>
+            <select class="form-select <%= err('dropoff_trip_stop_id') ? 'is-invalid' : '' %>" id="dropoff_trip_stop_id" name="dropoff_trip_stop_id">
+              <% dropoffs.forEach(function (s, i) { %><option value="<%= s.id %>" <%= String(f('dropoff_trip_stop_id') || dropoffs[dropoffs.length - 1].id) === String(s.id) ? 'selected' : '' %>><%= s.scheduled_at ? fmtTime(s.scheduled_at) + ' · ' : '' %><%= s.stop_name %></option><% }); %>
+            </select><%- include('../partials/field-error', { field: 'dropoff_trip_stop_id' }) %></div>
+        </section>
+
+        <div class="form-check mb-1">
+          <input class="form-check-input <%= err('agree') ? 'is-invalid' : '' %>" type="checkbox" id="agree" name="agree" <%= f('agree') === 'on' ? 'checked' : '' %>>
+          <label class="form-check-label" for="agree">Tôi đồng ý với <a href="/policies/dieu-khoan-su-dung" target="_blank">Điều khoản đặt vé</a> và <a href="/policies/chinh-sach-huy-ve" target="_blank">Chính sách hủy vé</a>.</label>
+          <%- include('../partials/field-error', { field: 'agree' }) %>
+        </div>
+        <p class="small text-muted-2">Sau khi xác nhận, hệ thống sẽ kiểm tra lại ghế và giá vé.</p>
+      </div>
+
+      <aside class="col-12 col-lg-4">
+        <div class="surface card-pad bk-sticky">
+          <h2 class="h5">Chuyến đi của bạn</h2>
+          <%- include('_route-summary', { trip: trip }) %>
+          <div class="text-muted-2 mb-3"><%= weekdayName(trip.departure_at) %>, <%= fmtDate(trip.departure_at) %></div>
+          <dl class="sp-dl">
+            <dt>Khởi hành</dt><dd><%= fmtTime(trip.departure_at) %> · <%= trip.origin_name %></dd>
+            <dt>Đến nơi</dt><dd><%= fmtTime(trip.arrival_at) %> · <%= trip.destination_name %></dd>
+            <dt>Nhà xe</dt><dd><%= trip.operator || '—' %></dd>
+            <dt>Loại xe</dt><dd><%= busLabel(trip.bus_type, trip.seat_count) %></dd>
+          </dl><hr>
+          <dl class="sp-dl">
+            <dt>Ghế đã chọn</dt><dd><%= seatNums.join(', ') %></dd>
+            <dt>Giá vé</dt><dd><%= quote.seat_count %> × <%= fmtMoney(quote.unit_price) %></dd>
+            <dt>Phí dịch vụ</dt><dd>0 đ</dd>
+          </dl><hr>
+          <div class="d-flex justify-content-between align-items-baseline"><span class="text-muted-2">Tổng thanh toán</span><strong class="sp-total"><%= fmtMoney(quote.total) %></strong></div>
+          <div class="small text-muted-2 mb-3">Giá đã bao gồm thuế và phí.</div>
+          <button class="btn btn-primary w-100" type="submit">Xác nhận đặt vé & giữ ghế</button>
+          <p class="small text-muted-2 mt-3 mb-0">Ghế được giữ <%= config.seatHoldMinutes %> phút sau khi xác nhận. <a href="/trips/<%= trip.id %>/seats">Đổi ghế</a></p>
+        </div>
+      </aside>
+    </div>
+  </form>
+  <script src="/js/bookings/checkout.js"></script>
+  <% } %>
+</div>

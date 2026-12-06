@@ -1,0 +1,33 @@
+<% const err = (k) => (errors && errors[k]) || ''; %>
+<link rel="stylesheet" href="/css/bookings.css">
+<div class="container bk-page">
+  <nav aria-label="Đường dẫn" class="crumbs"><a href="/">Trang chủ</a><span>/</span><span>Tra cứu đặt chỗ</span></nav>
+  <div class="bk-banner"><h1>Chuyến đi của bạn, ngay trong tầm tay</h1><p class="mb-0">Kiểm tra đặt chỗ, xem thông tin thanh toán hoặc hủy vé mà không cần đăng nhập.</p></div>
+  <div class="row g-4 mt-1">
+    <div class="col-12 col-lg-8">
+      <section class="surface card-pad">
+        <h2 class="h4">Tra cứu đặt chỗ</h2>
+        <p class="text-muted-2">Nhập chính xác thông tin đã dùng khi đặt vé.</p>
+        <% if (notFound) { %><%- include('_state-card', { scTone: 'danger', scIcon: 'search', scTitle: 'Không tìm thấy đặt chỗ phù hợp', scText: 'Vui lòng kiểm tra mã đặt chỗ và email hoặc số điện thoại liên hệ.', scAction: { href: '#booking_code', label: 'Kiểm tra thông tin & tra cứu lại' } }) %><% } %>
+        <form method="post" action="/bookings/lookup" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="mb-3"><label class="form-label" for="booking_code">Mã đặt chỗ *</label>
+            <input class="form-control form-control-lg text-uppercase <%= err('booking_code') ? 'is-invalid' : '' %>" id="booking_code" name="booking_code" maxlength="8" autocomplete="off" placeholder="Ví dụ: BK7X2M9A" value="<%= old.booking_code %>" required>
+            <%- include('../partials/field-error', { field: 'booking_code' }) %></div>
+          <div class="mb-2"><label class="form-label" for="contact">Email hoặc số điện thoại liên hệ *</label>
+            <input class="form-control form-control-lg <%= err('contact') ? 'is-invalid' : '' %>" id="contact" name="contact" autocomplete="off" placeholder="Ví dụ: minhanh@example.com" value="<%= old.contact %>" required>
+            <%- include('../partials/field-error', { field: 'contact' }) %></div>
+          <div class="form-text mb-3">Mã đặt chỗ gồm 8 ký tự, có trong email xác nhận.</div>
+          <button class="btn btn-primary btn-lg w-100" type="submit">Tra cứu đặt chỗ</button>
+        </form>
+        <div class="bk-callout mt-4 mb-0"><strong>Bảo vệ thông tin của bạn</strong><span>Chỉ hiển thị đặt chỗ khi mã và thông tin liên hệ cùng khớp.</span></div>
+      </section>
+    </div>
+    <aside class="col-12 col-lg-4">
+      <h2 class="h5">Bạn cần hỗ trợ?</h2>
+      <h3 class="h6 mt-3">Không tìm thấy mã đặt chỗ?</h3><p class="text-muted-2 small">Kiểm tra hộp thư đến và thư rác của email đã dùng để đặt vé.</p><hr>
+      <h3 class="h6">Đặt vé không cần tài khoản</h3><p class="text-muted-2 small">Khách vãng lai vẫn có thể tra cứu và hủy vé theo chính sách.</p><hr>
+      <div class="h5 text-action">Hotline <%= config.hotline %></div><p class="text-muted-2 small">Chuẩn bị email hoặc SĐT liên hệ để được hỗ trợ.</p>
+    </aside>
+  </div>
+</div>
