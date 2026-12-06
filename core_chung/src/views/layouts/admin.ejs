@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="<%= locals.csrfToken || '' %>">
+  <title><%= locals.title || 'Bus Ticket · Quản trị' %> – Bus Ticket</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/design-tokens.css"><link rel="stylesheet" href="/css/bootstrap-theme.css">
+</head>
+<body>
+  <nav class="navbar navbar-expand navbar-dark navbar-brand-bar"><div class="container">
+    <span class="navbar-brand">Bus Ticket · Quản trị</span>
+    <div class="navbar-nav me-auto"><a class="nav-link text-white" href="/admin/reports">Tổng quan</a><a class="nav-link text-white" href="/admin/bookings">Đặt chỗ</a></div>
+    <span class="navbar-text text-white-50"><%= currentUser ? currentUser.full_name : '' %></span>
+  </div></nav>
+  <main class="container py-4"><%- body %></main>
+  <%- script %>
+</body>
+</html>

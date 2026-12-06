@@ -1,0 +1,32 @@
+/* Ánh xạ token -> biến Bootstrap (DESIGN 16.16). File này TV2 sở hữu; đây là bản tối thiểu cho module TV5. */
+:root {
+  --bs-primary: var(--color-primary-600); --bs-primary-rgb: 37, 99, 235;
+  --bs-body-font-family: var(--font-family-base); --bs-body-bg: var(--color-background);
+  --bs-body-color: var(--color-text-primary); --bs-border-radius: 8px; --bs-border-color: var(--color-border);
+}
+.btn { border-radius: var(--radius-md); min-height: 40px; font-weight: 500; }
+.btn-primary { --bs-btn-bg: var(--color-primary-600); --bs-btn-border-color: var(--color-primary-600); }
+.form-control, .form-select { min-height: 44px; border-radius: var(--radius-md); }
+.card { border-radius: var(--radius-lg); border-color: var(--color-border); box-shadow: var(--shadow-sm); }
+.table thead th { background: var(--color-surface-muted); font-weight: 600; font-size: var(--font-size-sm); }
+.num { font-variant-numeric: tabular-nums; }
+.badge-status { display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--font-size-sm); font-weight: 500; }
+.badge-success { background: var(--color-success-bg); color: var(--color-success); }
+.badge-warning { background: var(--color-warning-bg); color: var(--color-warning); }
+.badge-danger  { background: var(--color-danger-bg);  color: var(--color-danger); }
+.badge-info    { background: var(--color-info-bg);    color: var(--color-info); }
+.badge-neutral { background: var(--color-surface-muted); color: var(--color-text-secondary); }
+.navbar-brand-bar { background: var(--color-primary-900); }
+.stat-card .stat-value { font-size: 30px; font-weight: 700; line-height: 1.2; }
+.stat-card .stat-label { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+.progress { height: 10px; }
+/* chat widget */
+#chat-toggle { position: fixed; right: 20px; bottom: 20px; z-index: 1030; }
+#chat-panel { position: fixed; right: 20px; bottom: 80px; width: 360px; max-width: calc(100vw - 40px); z-index: 1030;
+  display: none; flex-direction: column; background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); height: 480px; }
+#chat-panel.open { display: flex; }
+#chat-log { flex: 1; overflow-y: auto; padding: 12px; }
+.chat-msg { margin-bottom: 8px; padding: 8px 12px; border-radius: 12px; max-width: 90%; white-space: pre-line; font-size: 14px; }
+.chat-msg.user { background: var(--color-primary-600); color: #fff; margin-left: auto; }
+.chat-msg.bot { background: var(--color-surface-muted); }

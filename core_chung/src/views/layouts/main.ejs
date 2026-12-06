@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="<%= locals.csrfToken || '' %>">
+  <title><%= locals.title || 'Bus Ticket' %> – Bus Ticket</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/design-tokens.css"><link rel="stylesheet" href="/css/bootstrap-theme.css">
+</head>
+<body>
+  <nav class="navbar navbar-dark navbar-brand-bar"><div class="container">
+    <a class="navbar-brand" href="/">Bus Ticket</a>
+    <span class="navbar-text text-white-50"><%= currentUser ? currentUser.full_name : 'Khách' %></span>
+  </div></nav>
+  <main class="container py-4"><%- body %></main>
+  <% if (hasChatWidget) { %>
+  <%- include('../partials/chat-widget') %>
+  <script src="/js/chat-widget.js" defer></script>
+  <% } %>
+  <%- script %>
+</body>
+</html>

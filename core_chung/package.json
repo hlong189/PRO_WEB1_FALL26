@@ -1,0 +1,43 @@
+{
+  "name": "bus-ticket-booking",
+  "version": "1.0.0",
+  "description": "Bus Ticket Booking System - PRO_WEB1_FALL26",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node-pg-migrate -m database/migrations --migration-file-language js",
+    "migrate:up": "npm run migrate -- up",
+    "migrate:down": "npm run migrate -- down",
+    "migrate:create": "npm run migrate -- create",
+    "seed": "node database/seeds/index.js",
+    "test": "node tests/e2e.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "bootstrap": "^5.3.9",
+    "chart.js": "^4.6.2",
+    "connect-pg-simple": "^10.0.0",
+    "cookie-parser": "^1.4.7",
+    "csrf-csrf": "^4.1.0",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-ejs-layouts": "^2.5.1",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
+    "helmet": "^8.3.0",
+    "joi": "^18.3.2",
+    "morgan": "^1.12.1",
+    "node-cron": "^4.6.0",
+    "node-pg-migrate": "^9.0.0",
+    "nodemailer": "^10.6.1",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "mailparser": "^3.15.0",
+    "smtp-server": "^3.21.7"
+  }
+}

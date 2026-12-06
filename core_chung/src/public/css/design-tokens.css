@@ -1,0 +1,17 @@
+/* Design tokens dùng chung (DESIGN 16.15). Không sao chép bộ biến khác vào từng module.
+   Font Be Vietnam Pro: đặt file .woff2 vào public/fonts/ rồi khai báo @font-face tại đây (tự host, không CDN). */
+:root {
+  --color-primary-900: #12305A; --color-primary-700: #1D4E89; --color-primary-600: #2563EB;
+  --color-primary-100: #DBEAFE; --color-primary-50: #EFF6FF;
+  --color-accent-600: #EA580C; --color-accent-100: #FFEDD5;
+  --color-background: #F8FAFC; --color-surface: #FFFFFF; --color-surface-muted: #F1F5F9;
+  --color-border: #E2E8F0; --color-text-primary: #0F172A; --color-text-secondary: #475569; --color-text-muted: #64748B;
+  --color-success: #15803D; --color-success-bg: #DCFCE7; --color-warning: #B45309; --color-warning-bg: #FEF3C7;
+  --color-danger: #B91C1C; --color-danger-bg: #FEE2E2; --color-info: #1D4ED8; --color-info-bg: #DBEAFE;
+  --font-family-base: "Be Vietnam Pro", Arial, sans-serif;
+  --font-size-xs: 12px; --font-size-sm: 14px; --font-size-base: 16px; --font-size-lg: 18px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px;
+  --space-8: 32px; --space-10: 40px; --space-12: 48px;
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 999px;
+  --shadow-sm: 0 1px 2px rgba(15,23,42,.06); --shadow-md: 0 4px 12px rgba(15,23,42,.08); --shadow-lg: 0 12px 28px rgba(15,23,42,.12);
+}
