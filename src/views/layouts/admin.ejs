@@ -59,6 +59,19 @@
         </div>`;
     }
   </script>
+  <script>
+    // Ô lọc nhanh cho mọi bảng danh sách trong trang quản trị
+    document.querySelectorAll('.admin-content table').forEach(function (t) {
+      if (!t.tBodies[0] || t.tBodies[0].rows.length < 6 || t.dataset.nofilter) return;
+      var box = document.createElement('div'); box.className = 'p-2 border-bottom';
+      box.innerHTML = '<input type="search" class="form-control form-control-sm" style="max-width:320px" placeholder="Tìm trong danh sách…" aria-label="Tìm trong danh sách">';
+      t.parentNode.insertBefore(box, t);
+      box.firstChild.addEventListener('input', function (e) {
+        var q = e.target.value.toLowerCase();
+        Array.prototype.forEach.call(t.tBodies[0].rows, function (r) { r.style.display = r.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none'; });
+      });
+    });
+  </script>
   <%- script %>
 </body>
 </html>

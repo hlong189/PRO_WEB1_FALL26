@@ -14,22 +14,47 @@ const loginSchema = Joi.object({ email: Joi.string().email({ tlds: { allow: fals
 const tokenHash = (token) => crypto.createHash('sha256').update(token).digest('hex');
 const api = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
+async function sendVerification(user) {
+  const token = crypto.randomBytes(32).toString('hex');
+  await db.query(`UPDATE email_verifications SET used_at=now() WHERE user_id=$1 AND used_at IS NULL`, [user.id]);
+  await db.query(`INSERT INTO email_verifications(user_id,token_hash,expires_at) VALUES($1,$2,now()+interval '24 hours')`, [user.id,tokenHash(token)]);
+  const verifyUrl = `${config.baseUrl}/api/v1/auth/verify-email/${token}`;
+  await sendMail({ to:user.email, subject:'Xác thực tài khoản Bus Ticket', html:layout('Xác thực email',`<p>Hoàn tất đăng ký bằng <a href="${verifyUrl}">đường dẫn xác thực email</a>. Đường dẫn có hiệu lực 24 giờ.</p>`), type:'verify_email', userId:user.id });
+  return verifyUrl;
+}
+const devUrl = (url) => (config.env !== 'production' ? { verification_url: url } : {});
+
 router.post('/auth/register', limiter({ limit: 8 }), api(async (req, res) => {
   const { error, value } = registerSchema.validate(req.body, { abortEarly: false, stripUnknown: true });
   if (error) return res.status(400).json({ success: false, message: 'Thông tin đăng ký không hợp lệ', errors: error.details.map((e) => ({ field: e.path.join('.'), message: e.message })) });
   const hash = await bcrypt.hash(value.password, 12);
+  const existing = await db.one('SELECT id,email,email_verified_at FROM users WHERE lower(email)=lower($1)', [value.email]);
+  if (existing) {
+    if (existing.email_verified_at) return res.status(409).json({ success: false, code: 'EMAIL_EXISTS', message: 'Email này đã được đăng ký. Hãy đăng nhập, hoặc dùng "Quên mật khẩu" nếu bạn không nhớ mật khẩu.' });
+    // Đăng ký trước đó chưa xác thực (vd thư không đến): cập nhật thông tin mới và gửi lại thư xác thực
+    await db.query('UPDATE users SET full_name=$2, phone=COALESCE($3,phone), password_hash=$4 WHERE id=$1', [existing.id, value.full_name, value.phone || null, hash]);
+    const url = await sendVerification(existing);
+    return res.status(200).json({ success: true, message: 'Email này đã đăng ký trước đó nhưng chưa xác thực. Đã gửi lại thư xác thực, hãy kiểm tra hộp thư.', ...devUrl(url) });
+  }
   const user = await db.one(`INSERT INTO users(full_name,email,phone,password_hash,role,status)
     VALUES($1,lower($2),$3,$4,'customer','active') RETURNING id,email`, [value.full_name,value.email,value.phone || null,hash]);
-  const token = crypto.randomBytes(32).toString('hex');
-  await db.query(`INSERT INTO email_verifications(user_id,token_hash,expires_at) VALUES($1,$2,now()+interval '24 hours')`, [user.id,tokenHash(token)]);
-  const verifyUrl = `${config.baseUrl}/api/v1/auth/verify-email/${token}`;
-  await sendMail({ to:user.email, subject:'Xác thực tài khoản Bus Ticket', html:layout('Xác thực email',`<p>Hoàn tất đăng ký bằng <a href="${verifyUrl}">đường dẫn xác thực email</a>.</p>`), type:'verify_email', userId:user.id });
-  return res.status(201).json({ success:true, message:'Đã tạo tài khoản. Hãy xác thực email trước khi đăng nhập.', ...(config.env !== 'production' ? { verification_url:verifyUrl } : {}) });
+  const url = await sendVerification(user);
+  return res.status(201).json({ success:true, message:'Đã tạo tài khoản. Hãy xác thực email trước khi đăng nhập.', ...devUrl(url) });
+}));
+
+router.post('/auth/resend-verification', limiter({ limit: 5 }), api(async (req, res) => {
+  const { error, value } = Joi.object({ email: Joi.string().email({ tlds: { allow: false } }).required() }).validate(req.body);
+  if (error) return res.status(400).json({ success: false, message: 'Email không hợp lệ' });
+  const user = await db.one('SELECT id,email,email_verified_at FROM users WHERE lower(email)=lower($1)', [value.email]);
+  let url;
+  if (user && !user.email_verified_at) url = await sendVerification(user);
+  // Trả lời giống nhau dù email có tồn tại hay không
+  return res.json({ success: true, message: 'Nếu email này đã đăng ký và chưa xác thực, hệ thống vừa gửi lại thư xác thực.', ...(url ? devUrl(url) : {}) });
 }));
 
 router.get('/auth/verify-email/:token', api(async (req,res) => {
   const row = await db.one(`SELECT id,user_id FROM email_verifications WHERE token_hash=$1 AND used_at IS NULL AND expires_at>now()`,[tokenHash(req.params.token)]);
-  if (!row) return res.status(400).send('Đường dẫn xác thực không hợp lệ hoặc đã hết hạn.');
+  if (!row) return res.redirect('/login?verify_error=1');
   await db.withTransaction(async (client) => {
     await client.query('UPDATE users SET email_verified_at=now() WHERE id=$1',[row.user_id]);
     await client.query('UPDATE email_verifications SET used_at=now() WHERE id=$1',[row.id]);

@@ -8,7 +8,7 @@ function getTransporter() {
   if (transporter) return transporter;
   transporter =
     config.mail.transport === 'smtp'
-      ? nodemailer.createTransport({ host: config.mail.host, port: config.mail.port, secure: false, auth: config.mail.user ? { user: config.mail.user, pass: config.mail.password } : undefined })
+      ? nodemailer.createTransport({ host: config.mail.host, port: config.mail.port, secure: Number(config.mail.port) === 465, auth: config.mail.user ? { user: config.mail.user, pass: config.mail.password } : undefined })
       : nodemailer.createTransport({ jsonTransport: true });
   return transporter;
 }

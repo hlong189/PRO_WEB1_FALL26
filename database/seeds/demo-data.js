@@ -40,7 +40,7 @@ async function ensureStation(client, [name, province, address]) {
 /* Mỗi xe cần sơ đồ ghế riêng: seats.bus_id chỉ trỏ tới MỘT xe nên không dùng chung layout giữa nhiều xe. */
 async function cloneLayout(client, baseId, plate) {
   const l = await db.one(`INSERT INTO seat_layouts(name,total_floors,total_rows,total_cols,total_seats,description)
-    SELECT $2,total_floors,total_rows,total_cols,total_seats,description FROM seat_layouts WHERE id=$1 RETURNING id`, [baseId, `Sơ đồ 40 chỗ - ${plate}`], client);
+    SELECT $2,total_floors,total_rows,total_cols,total_seats,'bus-copy' FROM seat_layouts WHERE id=$1 RETURNING id`, [baseId, `Sơ đồ 40 chỗ - ${plate}`], client);
   await db.query(`INSERT INTO seats(layout_id,seat_code,floor,row_idx,col_idx,seat_type,price_surcharge)
     SELECT $2,seat_code,floor,row_idx,col_idx,seat_type,price_surcharge FROM seats WHERE layout_id=$1`, [baseId, l.id], client);
   return l.id;

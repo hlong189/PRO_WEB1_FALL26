@@ -2,7 +2,7 @@
   <h2 class="h6 fw-semibold mb-3">Thêm xe khách mới</h2>
   <form id="form-bus" class="row g-3">
     <div class="col-md-3"><label class="form-label">Biển số xe *</label><input type="text" name="license_plate" class="form-control" placeholder="51B-123.45" required></div>
-    <div class="col-md-3"><label class="form-label">Loại xe *</label><input type="text" name="bus_type" class="form-control" placeholder="Giường nằm 34 chỗ" required></div>
+    <div class="col-md-3"><label class="form-label">Loại xe *</label><select name="bus_type" class="form-select" required><option value="sleeper">Giường nằm</option><option value="seat">Ghế ngồi</option><option value="limousine">Limousine</option></select></div>
     <div class="col-md-2"><label class="form-label">Hãng xe</label><input type="text" name="brand" class="form-control" placeholder="Thaco"></div>
     <div class="col-md-2">
       <label class="form-label">Sơ đồ ghế *</label>
@@ -20,7 +20,7 @@
       <% buses.forEach(b => { %>
         <tr>
           <td class="fw-bold tabular-nums"><%= b.license_plate %></td>
-          <td><%= b.bus_type %></td>
+          <td><%= ({ sleeper: 'Giường nằm', seat: 'Ghế ngồi', limousine: 'Limousine' })[b.bus_type] || b.bus_type %></td>
           <td><%= b.layout_name %></td>
           <td class="tabular-nums"><span class="badge rounded-pill badge-ds-info"><%= b.total_seats %> ghế</span></td>
           <td class="text-end"><button onclick="confirmDelete('/api/v1/admin/buses/<%= b.id %>')" class="btn btn-outline-danger btn-sm">Xóa</button></td>

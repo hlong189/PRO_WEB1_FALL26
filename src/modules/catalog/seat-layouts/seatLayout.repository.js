@@ -4,6 +4,7 @@ exports.findAll = async () => {
   const { rows } = await db.query(`
     SELECT id, name, total_floors, total_rows, total_cols, total_seats, description, created_at
     FROM seat_layouts
+    WHERE description IS DISTINCT FROM 'bus-copy'
     ORDER BY id DESC
   `);
   return rows;

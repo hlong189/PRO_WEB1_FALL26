@@ -13,12 +13,20 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+  # Hộp thư thử nghiệm: mọi email (xác thực, quên mật khẩu, vé điện tử) hiện ở http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
   web:
     build: .
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     environment:
       NODE_ENV: production
       PORT: 3000
@@ -32,7 +40,13 @@ services:
       SESSION_SECRET: ${SESSION_SECRET:-demo-session-secret-change-me}
       CSRF_SECRET: ${CSRF_SECRET:-demo-csrf-secret-change-me}
       TICKET_QR_SECRET: ${TICKET_QR_SECRET:-demo-qr-secret-change-me}
-      MAIL_TRANSPORT: ${MAIL_TRANSPORT:-json}
+      # Mặc định gửi vào Mailpit (xem tại http://localhost:8025). Muốn gửi thư thật: đặt SMTP_HOST/PORT/USER/PASSWORD trong .env (vd Gmail: smtp.gmail.com:587 + App Password)
+      MAIL_TRANSPORT: ${MAIL_TRANSPORT:-smtp}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-BusTicket <no-reply@busticket.local>}
     ports:
       - "${PORT:-3000}:3000"
 volumes:
