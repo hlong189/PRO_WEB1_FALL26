@@ -32,7 +32,7 @@ Email chạy ở chế độ JSON mặc định. Nội dung email được ghi v
 - TV4: giữ ghế, checkout khách/tài khoản, thanh toán giả lập, tra cứu, hủy và email đặt chỗ.
 - TV5: vé điện tử có QR ký số, email vé, check-in theo chuyến được phân công, dashboard/báo cáo và trợ lý FAQ.
 
-API có prefix `/api/v1`. `1764200000005_unified-member-schema.js` mở rộng schema dùng chung để tương thích các module thành viên; các adapter demo bằng dữ liệu trong bộ nhớ không được dùng bởi app chính.
+API có prefix `/api/v1`. `005_unified-member-schema.js` mở rộng schema dùng chung để tương thích các module thành viên; các adapter demo bằng dữ liệu trong bộ nhớ không được dùng bởi app chính.
 
 ## Dữ liệu demo (sau `npm run setup`)
 - 9 tuyến (HCM–Vũng Tàu, HCM–Cần Thơ, Đà Lạt–HCM, Hà Nội–Hải Phòng, Hà Nội–Đà Nẵng, …), ~180 chuyến trong 10 ngày tới, mỗi xe có sơ đồ ghế 40 chỗ riêng.
