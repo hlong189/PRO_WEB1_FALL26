@@ -1,0 +1,23 @@
+<div class="card p-3">
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <input id="q" class="form-control" style="max-width:280px" placeholder="Tìm tên / email / SĐT" aria-label="Tìm người dùng">
+    <select id="role" class="form-select" style="max-width:180px" aria-label="Vai trò"><option value="">Mọi vai trò</option><option value="customer">Khách hàng</option><option value="staff">Nhân viên</option><option value="admin">Quản trị</option></select>
+  </div>
+  <div class="table-responsive"><table class="table table-striped align-middle">
+    <thead><tr><th>Họ tên</th><th>Email</th><th>SĐT</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead>
+    <tbody id="rows"><tr><td colspan="6" class="text-secondary">Đang tải…</td></tr></tbody></table></div>
+</div>
+<script>
+let all=[];const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const roleVi={customer:'Khách hàng',staff:'Nhân viên',admin:'Quản trị'};
+function render(){const q=document.getElementById('q').value.toLowerCase(),r=document.getElementById('role').value;
+ const items=all.filter(u=>(!r||u.role===r)&&(!q||[u.full_name,u.email,u.phone].join(' ').toLowerCase().includes(q)));
+ document.getElementById('rows').innerHTML=items.map(u=>`<tr><td>${esc(u.full_name)}</td><td>${esc(u.email)}</td><td>${esc(u.phone)}</td><td>${roleVi[u.role]||u.role}</td><td><span class="badge ${u.status==='active'?'text-bg-success':'text-bg-secondary'}">${u.status==='active'?'Hoạt động':'Đã khóa'}</span></td><td class="text-end"><button class="btn btn-sm ${u.status==='active'?'btn-outline-danger':'btn-outline-success'}" data-id="${u.id}" data-st="${u.status==='active'?'locked':'active'}">${u.status==='active'?'Khóa':'Mở khóa'}</button></td></tr>`).join('')||'<tr><td colspan="6" class="text-secondary">Không có người dùng.</td></tr>';}
+async function load(){const r=await fetch('/api/v1/admin/users');all=(await r.json()).data.items;render();}
+document.getElementById('q').oninput=render;document.getElementById('role').onchange=render;
+document.getElementById('rows').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;
+ if(b.dataset.st==='locked'&&!confirm('Khóa tài khoản này?'))return;
+ const r=await fetch('/api/v1/admin/users/'+b.dataset.id+'/status',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:b.dataset.st})});
+ const j=await r.json();if(!j.success)alert(j.message);load();};
+load();
+</script>

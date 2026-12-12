@@ -1,0 +1,16 @@
+<%
+  const here = locals.currentUrl || '';
+  const groups = [
+    ['Điều hành', [['/admin/dashboard','layout-dashboard','Báo cáo & thống kê'],['/admin/trips','calendar-days','Chuyến xe'],['/admin/bookings','ticket','Đặt chỗ'],['/admin/users','users','Người dùng'],['/staff/checkin','scan-line','Soát vé']]],
+    ['Danh mục', [['/admin/stations','building-2','Bến xe'],['/admin/stops','map-pin','Điểm đón / trả'],['/admin/routes','route','Tuyến đường'],['/admin/buses','bus','Đội xe khách'],['/admin/seat-layouts','armchair','Sơ đồ ghế']]],
+    ['Nội dung & chính sách', [['/admin/promotions','tag','Khuyến mãi'],['/admin/news','newspaper','Tin tức'],['/admin/faqs','circle-help','Câu hỏi (FAQ)'],['/admin/policies','shield-check','Chính sách & Hủy vé']]],
+  ];
+%>
+<nav aria-label="Điều hướng quản trị">
+<% groups.forEach(function(g){ %>
+  <div class="admin-nav-label"><%= g[0] %></div>
+  <% g[1].forEach(function(i){ const active = here === i[0] || here.indexOf(i[0] + '/') === 0; %>
+  <a class="nav-link <%= active ? 'active' : '' %>" href="<%= i[0] %>"<%- active ? ' aria-current="page"' : '' %>><%- icon(i[1], '', 18) %><span><%= i[2] %></span></a>
+  <% }) %>
+<% }) %>
+</nav>

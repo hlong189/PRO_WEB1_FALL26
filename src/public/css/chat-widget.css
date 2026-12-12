@@ -1,0 +1,1 @@
+.chat-widget{position:fixed;right:1rem;bottom:1rem;z-index:1050}.chat-widget>button{box-shadow:0 4px 18px #0b1e3a33}.chat-widget section{position:absolute;right:0;bottom:3.5rem;width:min(22rem,calc(100vw - 2rem));max-height:70vh;overflow:auto}.chat-widget #chatMessages{max-height:45vh;overflow:auto}.chat-widget #chatMessages p{padding:.5rem;border-radius:.5rem;background:#f1f5f9}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <%- include('../partials/head') %>
+  <%- style %>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container py-2 d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <a class="brand" href="/staff/trips"><span class="brand-mark"><%- icon('scan-line', '', 22) %></span><span class="brand-text"><span class="brand-name"><%= config.appName %></span><span class="brand-tag">Khu vực nhân viên soát vé</span></span></a>
+      <nav class="d-flex align-items-center gap-3">
+        <a class="nav-link" href="/staff/trips">Chuyến được phân công</a>
+        <a class="nav-link" href="/staff/checkin">Soát vé</a>
+        <% if (user && user.role === 'admin') { %><a class="nav-link" href="/admin/dashboard">Quản trị</a><% } %>
+        <span class="small text-muted-2"><%= user ? user.full_name : '' %></span>
+        <form method="post" action="/logout" class="m-0"><button class="btn btn-sm btn-outline-secondary" type="submit">Đăng xuất</button></form>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="container py-4">
+    <%- include('../partials/flash') %>
+    <%- body %>
+  </main>
+  <%- include('../partials/scripts') %>
+  <%- script %>
+</body>
+</html>

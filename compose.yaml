@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bus_ticket_booking
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d bus_ticket_booking"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      BASE_URL: ${BASE_URL:-http://localhost:3000}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: bus_ticket_booking
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DATABASE_URL: postgres://postgres:${DB_PASSWORD:-postgres}@db:5432/bus_ticket_booking
+      SESSION_SECRET: ${SESSION_SECRET:-demo-session-secret-change-me}
+      CSRF_SECRET: ${CSRF_SECRET:-demo-csrf-secret-change-me}
+      TICKET_QR_SECRET: ${TICKET_QR_SECRET:-demo-qr-secret-change-me}
+      MAIL_TRANSPORT: ${MAIL_TRANSPORT:-json}
+    ports:
+      - "${PORT:-3000}:3000"
+volumes:
+  postgres_data:

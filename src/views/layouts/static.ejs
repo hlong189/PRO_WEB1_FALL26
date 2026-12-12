@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= locals.title ? title + ' | ' + config.appName : config.appName %></title>
+  <meta name="description" content="<%= locals.description || 'Đặt vé xe khách liên tỉnh trực tuyến.' %>">
+  <meta name="csrf-token" content="<%= locals.csrfToken || '' %>">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/fonts.css">
+  <%# Trang tĩnh dùng Tailwind CSS (build từ npm run build:css); không nạp Bootstrap ở layout này %>
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <style>.icon{display:inline-block;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}</style>
+  <%- style %>
+</head>
+<body class="font-sans bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  <a class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:bg-white focus:p-2" href="#main">Bỏ qua tới nội dung chính</a>
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-3">
+      <a href="/" class="flex items-center gap-3 no-underline">
+        <span class="inline-flex w-10 h-10 rounded-[10px] bg-action text-white items-center justify-center"><%- icon('bus-front', '', 22) %></span>
+        <span class="leading-tight"><span class="block text-2xl font-bold text-primary tracking-tight"><%= config.appName %></span><span class="block text-[11px] text-slate-500">Đặt vé xe, đi muôn nơi</span></span>
+      </a>
+      <nav class="flex flex-wrap gap-6 text-sm font-medium" aria-label="Điều hướng chính">
+        <a class="hover:text-action" href="/search">Tìm chuyến xe</a>
+        <a class="hover:text-action" href="/bookings/lookup">Tra cứu vé</a>
+        <a class="hover:text-action" href="/news">Tin tức</a>
+        <a class="hover:text-action" href="/faqs">Hỗ trợ</a>
+        <a class="hover:text-action" href="/about">Giới thiệu</a>
+        <a class="hover:text-action" href="/contact">Liên hệ</a>
+      </nav>
+      <% if (user) { %><a class="rounded-lg border border-slate-300 px-5 py-2 text-sm font-semibold hover:bg-slate-100" href="/account/bookings">Vé của tôi</a>
+      <% } else { %><a class="rounded-lg border border-slate-300 px-5 py-2 text-sm font-semibold hover:bg-slate-100" href="/login">Đăng nhập</a><% } %>
+    </div>
+  </header>
+  <main id="main" class="flex-1 w-full max-w-4xl mx-auto px-4 py-10"><%- body %></main>
+  <footer class="bg-white border-t border-slate-200 text-sm text-slate-500">
+    <div class="max-w-6xl mx-auto px-4 py-6 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex flex-wrap items-center gap-3"><strong class="text-primary text-lg"><%= config.appName %></strong><span>Hành trình an tâm, kết nối mọi miền.</span></div>
+      <nav class="flex flex-wrap gap-5 font-medium text-slate-700"><a class="hover:text-action" href="/about">Giới thiệu</a><a class="hover:text-action" href="/policies">Điều khoản & Chính sách</a><a class="hover:text-action" href="/faqs">Hỏi đáp</a><span>Hotline: <%= config.hotline %></span></nav>
+    </div>
+  </footer>
+  <%- include('../partials/chat-widget') %>
+  <script src="/js/chat-widget.js" defer></script>
+  <%- script %>
+</body>
+</html>

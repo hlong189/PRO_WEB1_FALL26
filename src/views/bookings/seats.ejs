@@ -1,0 +1,11 @@
+<link rel="stylesheet" href="/css/trips.css">
+<div class="container bk-page">
+  <nav aria-label="Đường dẫn" class="crumbs"><a href="/">Trang chủ</a><span>/</span><a href="/trips/<%= trip.id %>">Chi tiết chuyến</a><span>/</span><span>Chọn chỗ ngồi</span></nav>
+  <%- include('_stepper', { step: 1 }) %>
+  <h1 class="bk-h1">Chọn chỗ ngồi của bạn</h1>
+  <% if (!bookable) { %>
+    <%- include('_state-card', { scTone: 'danger', scIcon: 'lock', scTitle: 'Chuyến không còn nhận đặt vé', scText: 'Chuyến đã xuất bến, đã hủy hoặc chưa mở bán. Vui lòng chọn chuyến khác.', scAction: { href: '/search', label: 'Tìm chuyến khác' } }) %>
+  <% } else { %>
+    <%- include('_seat-picker', { trip: trip, stops: stops }) %>
+  <% } %>
+</div>

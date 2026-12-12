@@ -1,0 +1,60 @@
+<div class="card-ds p-4 mb-4">
+  <h2 class="h6 fw-semibold mb-3">Thêm điểm đón / trả khách</h2>
+  <form id="form-stop" class="row g-3">
+    <div class="col-md-3">
+      <label class="form-label">Bến xe trực thuộc *</label>
+      <select name="station_id" class="form-select" required>
+        <% stations.forEach(st => { %><option value="<%= st.id %>"><%= st.name %></option><% }) %>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Tên điểm đón/trả *</label>
+      <input type="text" name="name" class="form-control" placeholder="VD: Ngã tư Thủ Đức" required>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Tỉnh / Thành *</label>
+      <input type="text" name="province" class="form-control" placeholder="TP. Hồ Chí Minh" required>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Loại điểm</label>
+      <select name="stop_type" class="form-select">
+        <option value="both">Đón & Trả</option>
+        <option value="pickup">Chỉ đón</option>
+        <option value="dropoff">Chỉ trả</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+      <button type="submit" class="btn btn-primary w-100 justify-content-center">Lưu điểm</button>
+    </div>
+    <div class="col-12">
+      <input type="text" name="address" class="form-control" placeholder="Địa chỉ chi tiết của điểm đón/trả *" required>
+    </div>
+  </form>
+</div>
+
+<div class="card-ds overflow-hidden">
+  <table class="table mb-0">
+    <thead><tr><th>Tên điểm</th><th>Thuộc bến</th><th>Tỉnh/Thành</th><th>Địa chỉ</th><th>Loại</th><th class="text-end">Thao tác</th></tr></thead>
+    <tbody>
+      <% stops.forEach(item => { %>
+        <tr>
+          <td class="fw-semibold"><%= item.name %></td>
+          <td><%= item.station_name %></td>
+          <td><%= item.province %></td>
+          <td class="text-secondary"><%= item.address %></td>
+          <td><span class="badge rounded-pill badge-ds-info"><%= item.stop_type %></span></td>
+          <td class="text-end"><button onclick="confirmDelete('/api/v1/admin/stops/<%= item.id %>')" class="btn btn-outline-danger btn-sm">Xóa</button></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<script>
+  document.getElementById('form-stop').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      await apiRequest('/api/v1/admin/stops', 'POST', Object.fromEntries(new FormData(e.target)));
+      window.location.reload();
+    } catch (err) { showAlert(err.message); }
+  });
+</script>

@@ -1,0 +1,12 @@
+<h1 class="page-title mb-1">Chuyến được phân công</h1>
+<p class="text-muted-2 mb-3">Các chuyến khởi hành trong 24 giờ tới.</p>
+<div class="surface p-0"><div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Mã chuyến</th><th>Tuyến</th><th>Khởi hành</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr></thead>
+  <tbody>
+  <% trips.forEach(t => { %>
+    <tr><td><strong><%= t.trip_code %></strong></td><td><%= t.route_name %></td><td><%= fmt.dateTime(t.departure_at) %></td><td><%- statusBadge('trip', t.status) %></td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="/staff/trips/<%= t.id %>/passengers">Danh sách khách</a></td></tr>
+  <% }) %>
+  <% if (!trips.length) { %><tr><td colspan="5" class="text-muted-2 p-4">Không có chuyến nào trong 24 giờ tới.</td></tr><% } %>
+  </tbody></table></div></div>
+<a class="btn btn-primary mt-3" href="/staff/checkin">Mở soát vé</a>

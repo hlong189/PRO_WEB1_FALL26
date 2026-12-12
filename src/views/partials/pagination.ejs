@@ -1,0 +1,8 @@
+<% const pageInfo = (typeof pg !== 'undefined' && pg) || {}; const currentPage = Math.max(1, Number(pageInfo.page) || 1); const pageSize = Math.max(1, Number(pageInfo.limit) || 10); const pageCount = Math.max(1, Math.ceil((Number(pageInfo.total) || 0) / pageSize)); const queryBase = (typeof baseQuery !== 'undefined' && baseQuery) || {}; %>
+<nav aria-label="Phân trang" class="pagination-nav">
+  <ul class="pagination pagination-sm mb-0">
+    <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>"><a class="page-link" href="<%= currentPage <= 1 ? '#' : qs({ ...queryBase, page: currentPage - 1 }) %>">Trước</a></li>
+    <li class="page-item active"><span class="page-link"><%= currentPage %> / <%= pageCount %></span></li>
+    <li class="page-item <%= currentPage >= pageCount ? 'disabled' : '' %>"><a class="page-link" href="<%= currentPage >= pageCount ? '#' : qs({ ...queryBase, page: currentPage + 1 }) %>">Sau</a></li>
+  </ul>
+</nav>

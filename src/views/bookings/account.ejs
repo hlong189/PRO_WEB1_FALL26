@@ -1,0 +1,23 @@
+<link rel="stylesheet" href="/css/bookings.css">
+<div class="container bk-page">
+  <nav aria-label="Đường dẫn" class="crumbs"><a href="/">Trang chủ</a><span>/</span><span>Vé của tôi</span></nav>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="bk-h1 mb-0">Vé của tôi</h1>
+    <form method="get" class="d-flex gap-2" role="search"><label class="visually-hidden" for="st">Trạng thái</label>
+      <select class="form-select" id="st" name="status"><option value="">Tất cả trạng thái</option><% ['pending','confirmed','cancelled','expired'].forEach(function (s) { %><option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= statusLabel('booking', s) %></option><% }); %></select>
+      <button class="btn btn-outline-primary" type="submit">Lọc</button></form>
+  </div>
+  <% if (!items.length) { %>
+    <div class="surface"><%- include('../partials/empty-state', { emptyIcon: 'ticket', emptyTitle: 'Bạn chưa có đặt chỗ nào', emptyText: 'Hãy tìm chuyến xe và đặt vé đầu tiên của bạn.', emptyAction: { href: '/search', label: 'Tìm chuyến xe' } }) %></div>
+  <% } else { %>
+  <div class="d-flex flex-column gap-3">
+    <% items.forEach(function (b) { %>
+    <a class="surface card-pad bk-list-item" href="/bookings/<%= b.booking_code %>">
+      <div><div class="bk-code"><%= b.booking_code %></div><div class="fw-semibold"><%= b.route_name.replace(' - ', ' → ') %></div><div class="text-muted-2 small">Khởi hành <%= fmtTime(b.departure_at) %> · <%= fmtDate(b.departure_at) %> · Ghế <%= b.seats %></div></div>
+      <div class="text-end"><%- statusBadge('booking', b.status) %><div class="fw-bold mt-2"><%= fmtMoney(b.total_amount) %></div></div>
+    </a>
+    <% }); %>
+  </div>
+  <%- include('../partials/pagination', { pg: pg, baseQuery: query }) %>
+  <% } %>
+</div>

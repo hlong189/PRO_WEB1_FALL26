@@ -1,0 +1,41 @@
+<div class="card-ds p-4 mb-4">
+  <h2 class="h6 fw-semibold mb-3">Tạo mã khuyến mãi</h2>
+  <form id="form-promo" class="row g-3">
+    <div class="col-md-3"><label class="form-label">Mã giảm giá *</label><input type="text" name="code" class="form-control" placeholder="HE2026" required></div>
+    <div class="col-md-5"><label class="form-label">Tên chương trình *</label><input type="text" name="title" class="form-control" required></div>
+    <div class="col-md-2">
+      <label class="form-label">Loại giảm</label>
+      <select name="discount_type" class="form-select"><option value="percent">Theo %</option><option value="fixed">Số tiền (VNĐ)</option></select>
+    </div>
+    <div class="col-md-2"><label class="form-label">Giá trị giảm *</label><input type="number" name="discount_value" class="form-control" min="1" required></div>
+    <div class="col-md-3"><label class="form-label">Đơn tối thiểu (VNĐ)</label><input type="number" name="min_order_amount" class="form-control" value="0" min="0"></div>
+    <div class="col-md-3"><label class="form-label">Giới hạn lượt *</label><input type="number" name="usage_limit" class="form-control" value="100" min="1" required></div>
+    <div class="col-md-3"><label class="form-label">Bắt đầu *</label><input type="datetime-local" name="start_date" class="form-control" required></div>
+    <div class="col-md-3"><label class="form-label">Kết thúc *</label><input type="datetime-local" name="end_date" class="form-control" required></div>
+    <div class="col-12 text-end"><button class="btn btn-accent">Phát hành mã khuyến mãi</button></div>
+  </form>
+</div>
+<div class="card-ds overflow-hidden">
+  <table class="table mb-0">
+    <thead><tr><th>Mã</th><th>Chương trình</th><th>Mức giảm</th><th>Lượt dùng</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr></thead>
+    <tbody>
+      <% promotions.forEach(p => { %>
+        <tr>
+          <td class="fw-bold text-primary"><%= p.code %></td>
+          <td><%= p.title %></td>
+          <td class="tabular-nums"><%= p.discount_type === 'percent' ? p.discount_value + '%' : Number(p.discount_value).toLocaleString('vi-VN') + 'đ' %></td>
+          <td class="tabular-nums"><%= p.used_count %> / <%= p.usage_limit %></td>
+          <td><span class="badge rounded-pill badge-ds-success"><%= p.status %></span></td>
+          <td class="text-end"><button onclick="confirmDelete('/api/v1/admin/promotions/<%= p.id %>')" class="btn btn-outline-danger btn-sm">Xóa</button></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<script>
+  document.getElementById('form-promo').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try { await apiRequest('/api/v1/admin/promotions', 'POST', Object.fromEntries(new FormData(e.target))); window.location.reload(); }
+    catch (err) { showAlert(err.message); }
+  });
+</script>

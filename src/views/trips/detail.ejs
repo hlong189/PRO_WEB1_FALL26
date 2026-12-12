@@ -1,0 +1,118 @@
+<% const dep = trip.departure_at, arr = trip.arrival_at;
+   const stateMap = { active: ['Đang mở bán', 'success'], departed: ['Đã xuất bến', 'info'], completed: ['Hoàn thành', 'neutral'], cancelled: ['Đã hủy', 'danger'], draft: ['Bản nháp', 'neutral'] };
+   const st = stateMap[trip.status] || ['', 'neutral'];
+   const past = new Date(dep).getTime() <= Date.now();
+   const reason = trip.status === 'cancelled' ? 'Chuyến đã bị hủy. Vui lòng chọn chuyến khác cho hành trình của bạn.'
+     : trip.status === 'draft' ? 'Chuyến nháp chưa mở bán (chỉ quản trị viên xem được).'
+     : (trip.status !== 'active' || past) ? 'Chuyến đã xuất bến và không thể tiếp tục đặt vé. Vui lòng chọn chuyến khác cho hành trình của bạn.' : '';
+   const low = trip.available_seats > 0 && trip.available_seats <= 5; %>
+<link rel="stylesheet" href="/css/trips.css">
+<div class="container detail-page">
+  <nav aria-label="Đường dẫn" class="crumbs"><a href="/">Trang chủ</a><span>/</span><a href="<%= backUrl %>">Tìm chuyến xe</a><span>/</span><span>Chi tiết chuyến</span></nav>
+
+  <header class="detail-head">
+    <div>
+      <h1><% const rp = trip.route_name.split(' - '); %><%= rp[0] %> <%- icon('arrow-right', '', 28) %> <%= rp.slice(1).join(' - ') %></h1>
+      <p class="text-muted-2 mb-0"><%= trip.operator || trip.bus_name || 'Nhà xe' %> · <%= busLabel(trip.bus_type, trip.seat_count) %> · Mã chuyến <%= trip.trip_code || ('#' + trip.id) %></p>
+    </div>
+    <span class="pill pill-<%= st[1] %>"><%= st[0] %></span>
+  </header>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-8">
+      <section class="surface card-pad" aria-labelledby="tripInfoTitle">
+        <h2 class="h5" id="tripInfoTitle">Thông tin chuyến</h2>
+        <div class="detail-times">
+          <div>
+            <div class="dt-time"><%= fmtTime(dep) %></div>
+            <div class="dt-date"><%= weekdayName(dep) %>, <%= fmtDate(dep) %></div>
+            <div class="dt-place"><%= trip.origin_province %></div>
+            <div class="dt-sub"><%= trip.origin_name %></div>
+          </div>
+          <div class="tt-mid-d"><span><%= fmtDuration(trip.duration_minutes) %></span><%- icon('arrow-right', '', 22) %></div>
+          <div>
+            <div class="dt-time"><%= fmtTime(arr) %></div>
+            <div class="dt-date"><%= fmtDate(arr) %><% if (nextDayLabel(dep, arr)) { %> · Ngày hôm sau<% } %></div>
+            <div class="dt-place"><%= trip.destination_province %></div>
+            <div class="dt-sub"><%= trip.destination_name %></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="mt-4">
+        <ul class="nav nav-tabs-lite" id="detailTabs" role="tablist">
+          <li class="nav-item flex-fill" role="presentation"><button class="nav-link active w-100" id="tab-route" data-bs-toggle="tab" data-bs-target="#pane-route" type="button" role="tab" aria-controls="pane-route" aria-selected="true">Lộ trình & điểm dừng</button></li>
+          <li class="nav-item flex-fill" role="presentation"><button class="nav-link w-100" id="tab-bus" data-bs-toggle="tab" data-bs-target="#pane-bus" type="button" role="tab" aria-controls="pane-bus" aria-selected="false">Xe & tiện ích</button></li>
+          <li class="nav-item flex-fill" role="presentation"><button class="nav-link w-100" id="tab-notes" data-bs-toggle="tab" data-bs-target="#pane-notes" type="button" role="tab" aria-controls="pane-notes" aria-selected="false">Lưu ý chuyến đi</button></li>
+        </ul>
+        <div class="tab-content surface card-pad mt-3">
+          <div class="tab-pane fade show active" id="pane-route" role="tabpanel" aria-labelledby="tab-route" tabindex="0">
+            <% if (!stops.length) { %>
+              <p class="text-muted-2 mb-0">Chuyến chưa có thông tin điểm đón/trả.</p>
+            <% } else { %>
+            <ol class="timeline">
+              <% stops.forEach(function (s) { %>
+              <li class="tl-item <%= s.stop_type === 'rest' ? 'rest' : '' %>">
+                <div class="tl-time"><%= s.scheduled_at ? fmtTime(s.scheduled_at) : '--:--' %><% if (s.scheduled_at && fmtDate(s.scheduled_at) !== fmtDate(dep)) { %><div class="tl-date"><%= fmtDayMonth(s.scheduled_at) %></div><% } %></div>
+                <div class="tl-dot" aria-hidden="true"></div>
+                <div><div class="tl-name"><%= s.stop_name %></div><div class="tl-addr"><%= s.stop_address || s.station_name %><% if (s.stop_type === 'rest' && s.rest_minutes) { %> · nghỉ khoảng <%= s.rest_minutes %> phút<% } %></div></div>
+                <span class="role-pill"><%= STOP_TYPE_LABELS[s.stop_type] %></span>
+              </li>
+              <% }); %>
+            </ol>
+            <% } %>
+          </div>
+          <div class="tab-pane fade" id="pane-bus" role="tabpanel" aria-labelledby="tab-bus" tabindex="0">
+            <div class="row g-3">
+              <div class="col-sm-6"><div class="text-muted-2 small">Nhà xe</div><div class="fw-semibold"><%= trip.operator || '—' %></div></div>
+              <div class="col-sm-6"><div class="text-muted-2 small">Loại xe</div><div class="fw-semibold"><%= busLabel(trip.bus_type, trip.seat_count) %></div></div>
+              <div class="col-sm-6"><div class="text-muted-2 small">Biển số</div><div class="fw-semibold"><%= trip.license_plate %></div></div>
+              <div class="col-sm-6"><div class="text-muted-2 small">Quãng đường</div><div class="fw-semibold"><%= trip.distance_km ? Math.round(trip.distance_km) + ' km' : '—' %></div></div>
+            </div>
+            <% if (trip.amenities && trip.amenities.length) { %>
+            <h3 class="h6 mt-4 mb-0">Tiện ích trên xe</h3>
+            <ul class="amenity-grid list-unstyled mb-0">
+              <% trip.amenities.forEach(function (a) { %><li class="d-flex gap-2 align-items-center"><%- icon(AMENITY_ICONS[a] || 'check', '', 20) %> <%= AMENITY_LABELS[a] || a %></li><% }); %>
+            </ul>
+            <% } %>
+          </div>
+          <div class="tab-pane fade" id="pane-notes" role="tabpanel" aria-labelledby="tab-notes" tabindex="0">
+            <ul class="mb-0 text-muted-2">
+              <li class="mb-2">Có mặt tại điểm đón trước giờ khởi hành ít nhất 15 phút và mang theo mã vé/QR.</li>
+              <li class="mb-2">Ghế được giữ <%= config.seatHoldMinutes %> phút trong lúc bạn hoàn tất đặt vé và thanh toán.</li>
+              <li class="mb-2">Hủy vé theo <a href="/policies/chinh-sach-huy-ve">chính sách hủy vé</a>: hoàn tiền theo thời điểm hủy trước giờ khởi hành.</li>
+              <li>Mọi thời gian hiển thị theo múi giờ Việt Nam (UTC+7). Hỗ trợ: <strong><%= config.hotline %></strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="col-12 col-lg-4">
+      <div class="surface card-pad price-card" style="position:sticky;top:16px">
+        <div class="text-muted-2 small">Giá vé từ</div>
+        <div class="big-price"><%= fmtMoney(trip.base_price) %></div>
+        <div class="text-muted-2 small mb-3">/ hành khách</div>
+        <% if (reason) { %>
+          <div class="notice-card mb-3"><%- icon('clock', 'text-action', 22) %><div><%= reason %></div></div>
+          <button class="btn btn-secondary w-100 mb-2" disabled>Không thể đặt vé</button>
+          <a class="btn btn-outline-primary w-100" href="<%= backUrl %>">Tìm chuyến khác</a>
+        <% } else { %>
+          <div class="seat-left <%= trip.available_seats <= 0 ? 'seat-out' : low ? 'seat-low' : 'seat-ok' %> mb-3">
+            <%- icon(trip.available_seats <= 0 ? 'circle-x' : low ? 'triangle-alert' : 'check', '', 18) %>
+            <%= trip.available_seats <= 0 ? 'Hết chỗ' : 'Còn ' + trip.available_seats + ' / ' + trip.seat_count + ' chỗ' %>
+          </div>
+          <% if (trip.available_seats > 0) { %><a class="btn btn-primary w-100" href="#seat-picker">Chọn ghế</a><% } else { %><a class="btn btn-outline-primary w-100" href="<%= backUrl %>">Tìm chuyến khác</a><% } %>
+          <p class="small text-muted-2 mt-3 mb-0">Đặt vé không cần tài khoản. Vé điện tử gửi qua email sau khi thanh toán.</p>
+        <% } %>
+      </div>
+    </aside>
+  </div>
+
+  <% if (!reason) { %>
+  <section id="seat-picker" class="mt-4" aria-labelledby="seatTitle">
+    <h2 class="h4 mb-3" id="seatTitle">Chọn ghế & điểm đón, trả</h2>
+    <%- include('../bookings/_seat-picker', { trip: trip, stops: stops }) %>
+  </section>
+  <% } %>
+</div>

@@ -1,0 +1,9 @@
+<%# Biến: scTone (warning|danger|info|neutral), scIcon, scTitle, scText, scAction {href,label} %>
+<div class="bk-state bk-state-<%= scTone %>" role="alert">
+  <div class="bk-state-ic"><%- icon(scIcon, '', 28) %></div>
+  <div class="bk-state-body">
+    <h2 class="h5"><%= scTitle %></h2>
+    <p class="mb-3"><%= scText %></p>
+    <% if (typeof scAction !== 'undefined' && scAction) { %><a class="btn btn-outline-primary" href="<%= scAction.href %>"><%= scAction.label %></a><% } %>
+  </div>
+</div>

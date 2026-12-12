@@ -1,0 +1,31 @@
+<div class="card-ds p-4 mb-4">
+  <h2 class="h6 fw-semibold mb-3">Đăng bài viết tin tức</h2>
+  <form id="form-news" class="row g-3">
+    <div class="col-md-8"><label class="form-label">Tiêu đề bài viết *</label><input type="text" name="title" class="form-control" required></div>
+    <div class="col-md-4"><label class="form-label">Trạng thái</label><select name="status" class="form-select"><option value="published">Xuất bản</option><option value="draft">Bản nháp</option></select></div>
+    <div class="col-12"><label class="form-label">Nội dung *</label><textarea name="content" class="form-control" style="height:120px" required></textarea></div>
+    <div class="col-12 text-end"><button class="btn btn-primary">Đăng bài viết</button></div>
+  </form>
+</div>
+<div class="card-ds overflow-hidden">
+  <table class="table mb-0">
+    <thead><tr><th>Tiêu đề</th><th>Slug</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr></thead>
+    <tbody>
+      <% newsList.forEach(n => { %>
+        <tr>
+          <td class="fw-semibold"><%= n.title %></td>
+          <td class="text-secondary small"><%= n.slug %></td>
+          <td><span class="badge rounded-pill <%= n.status === 'published' ? 'badge-ds-success' : 'badge-ds-muted' %>"><%= n.status %></span></td>
+          <td class="text-end"><button onclick="confirmDelete('/api/v1/admin/news/<%= n.id %>')" class="btn btn-outline-danger btn-sm">Xóa</button></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<script>
+  document.getElementById('form-news').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try { await apiRequest('/api/v1/admin/news', 'POST', Object.fromEntries(new FormData(e.target))); window.location.reload(); }
+    catch (err) { showAlert(err.message); }
+  });
+</script>

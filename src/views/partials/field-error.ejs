@@ -1,0 +1,3 @@
+<% const errorMap = typeof errors !== 'undefined' && errors ? errors : {}; const message = errorMap[field]; if (message) { %>
+<div class="invalid-feedback d-block"><%= message %></div>
+<% } %>

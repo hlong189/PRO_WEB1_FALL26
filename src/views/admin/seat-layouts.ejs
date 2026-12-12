@@ -1,0 +1,125 @@
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="card-ds p-4">
+      <h2 class="h6 fw-semibold mb-3">Tạo sơ đồ ghế mới</h2>
+      <div class="mb-3">
+        <label class="form-label">Tên mẫu sơ đồ *</label>
+        <input type="text" id="layout-name" class="form-control" value="Limousine 22 Phòng (2 Tầng)">
+      </div>
+      <div class="row g-2 mb-3">
+        <div class="col-4">
+          <label class="form-label">Số tầng</label>
+          <select id="layout-floors" onchange="renderBuilder()" class="form-select">
+            <option value="1">1 Tầng</option>
+            <option value="2" selected>2 Tầng</option>
+          </select>
+        </div>
+        <div class="col-4">
+          <label class="form-label">Số hàng</label>
+          <input type="number" id="layout-rows" value="6" min="1" max="15" onchange="renderBuilder()" class="form-control">
+        </div>
+        <div class="col-4">
+          <label class="form-label">Số cột</label>
+          <input type="number" id="layout-cols" value="3" min="1" max="6" onchange="renderBuilder()" class="form-control">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Loại ghế mặc định</label>
+        <select id="layout-type" class="form-select">
+          <option value="sleeper">Giường nằm (Sleeper)</option>
+          <option value="limousine">Limousine</option>
+          <option value="standard">Ghế tiêu chuẩn</option>
+        </select>
+      </div>
+      <div class="p-3 rounded mb-3" style="background:var(--color-primary-50);">
+        Tổng số ghế kích hoạt: <strong id="seat-count" class="text-primary tabular-nums">0</strong> ghế
+        <div class="small text-secondary mt-1">Bấm vào từng ô bên phải để bật/tắt ghế hoặc tạo lối đi.</div>
+      </div>
+      <button onclick="saveLayout()" class="btn btn-primary w-100 justify-content-center">Lưu sơ đồ ghế</button>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card-ds p-4">
+      <h2 class="h6 fw-semibold mb-3">Ma trận vị trí ghế (Đồng bộ 1:1 với trang đặt vé)</h2>
+      <div id="grid-preview" class="row g-3"></div>
+    </div>
+  </div>
+</div>
+
+<div class="card-ds overflow-hidden">
+  <table class="table mb-0">
+    <thead><tr><th>Tên sơ đồ</th><th>Cấu trúc</th><th>Tổng số ghế</th><th class="text-end">Thao tác</th></tr></thead>
+    <tbody>
+      <% layouts.forEach(l => { %>
+        <tr>
+          <td class="fw-semibold"><%= l.name %></td>
+          <td><%= l.total_floors %> tầng &times; <%= l.total_rows %> hàng &times; <%= l.total_cols %> cột</td>
+          <td class="tabular-nums"><span class="badge rounded-pill badge-ds-info"><%= l.total_seats %> ghế</span></td>
+          <td class="text-end"><button onclick="confirmDelete('/api/v1/admin/seat-layouts/<%= l.id %>')" class="btn btn-outline-danger btn-sm">Xóa</button></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  const state = {};
+  function renderBuilder() {
+    const floors = Number(document.getElementById('layout-floors').value);
+    const rows = Number(document.getElementById('layout-rows').value);
+    const cols = Number(document.getElementById('layout-cols').value);
+    const box = document.getElementById('grid-preview');
+    box.innerHTML = '';
+
+    for (let f = 1; f <= floors; f++) {
+      const prefix = f === 1 ? 'A' : 'B';
+      let num = 1;
+      let html = `<div class="col-md-6"><div class="p-3 border rounded bg-light"><div class="fw-semibold text-center mb-2">Tầng ${f}</div>
+        <div style="display:grid; grid-template-columns:repeat(${cols}, 1fr); gap:8px;">`;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const k = `${f}-${r}-${c}`;
+          if (state[k] === undefined) state[k] = !(cols === 3 && c === 1);
+          const active = state[k];
+          const label = active ? `${prefix}${String(num++).padStart(2, '0')}` : 'Lối đi';
+          html += `<button type="button" onclick="state['${k}']=!state['${k}'];renderBuilder()"
+            style="min-height:44px; border-radius:8px; font-size:12px; font-weight:600;
+            background:${active ? 'var(--color-primary-600)' : '#fff'};
+            color:${active ? '#fff' : 'var(--color-text-muted)'};
+            border:1px ${active ? 'solid var(--color-primary-600)' : 'dashed var(--color-border)'};">${label}</button>`;
+        }
+      }
+      html += `</div></div></div>`;
+      box.innerHTML += html;
+    }
+    document.getElementById('seat-count').innerText = Object.values(state).filter(Boolean).length;
+  }
+
+  async function saveLayout() {
+    const floors = Number(document.getElementById('layout-floors').value);
+    const rows = Number(document.getElementById('layout-rows').value);
+    const cols = Number(document.getElementById('layout-cols').value);
+    const seat_type = document.getElementById('layout-type').value;
+    const seats = [];
+    for (let f = 1; f <= floors; f++) {
+      const prefix = f === 1 ? 'A' : 'B';
+      let num = 1;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (state[`${f}-${r}-${c}`]) {
+            seats.push({ seat_code: `${prefix}${String(num++).padStart(2, '0')}`, floor: f, row_idx: r, col_idx: c, seat_type });
+          }
+        }
+      }
+    }
+    try {
+      await apiRequest('/api/v1/admin/seat-layouts', 'POST', {
+        name: document.getElementById('layout-name').value,
+        total_floors: floors, total_rows: rows, total_cols: cols, seats
+      });
+      window.location.reload();
+    } catch (err) { showAlert(err.message); }
+  }
+  renderBuilder();
+</script>

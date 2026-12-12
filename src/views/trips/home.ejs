@@ -1,0 +1,45 @@
+<link rel="stylesheet" href="/css/trips.css">
+<section class="home-hero">
+  <div class="container home-hero-inner">
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-8">
+        <h1 class="home-title">Mỗi chuyến đi, một khởi đầu mới.</h1>
+        <p class="home-sub">Tìm chuyến xe phù hợp. An tâm trên mọi hành trình.</p>
+      </div>
+      <div class="col-lg-4 d-none d-lg-block"><div class="home-badge"><strong>Đặt vé dễ dàng</strong><span>Không cần tài khoản để đặt vé</span></div></div>
+    </div>
+  </div>
+</section>
+<div class="container home-search-wrap"><%- include('_search-form', { p: p, formErrors: {} }) %></div>
+<div class="container">
+  <section class="home-features" aria-label="Lợi ích">
+    <div class="home-feature"><span class="hf-icon"><%- icon('shield-check', '', 20) %></span><div><strong>Thông tin rõ ràng</strong><p>Giá vé, điểm đón và lịch chạy minh bạch.</p></div></div>
+    <div class="home-feature"><span class="hf-icon"><%- icon('clock', '', 20) %></span><div><strong>Chủ động lựa chọn</strong><p>Lọc theo giờ đi, giá vé và thời gian di chuyển.</p></div></div>
+    <div class="home-feature"><span class="hf-icon"><%- icon('check', '', 20) %></span><div><strong>An tâm đặt vé</strong><p>Chỉ hiển thị chuyến đang mở bán, vé điện tử kèm mã QR.</p></div></div>
+  </section>
+  <% if (popular && popular.length) { %>
+  <section class="mt-5" aria-labelledby="popTitle">
+    <h2 class="home-h2" id="popTitle">Tuyến xe phổ biến</h2>
+    <p class="text-muted-2">Gợi ý cho hành trình tiếp theo của bạn</p>
+    <div class="row g-3">
+      <% popular.forEach(function (r) { %>
+      <div class="col-12 col-md-4"><a class="pop-card surface" href="/search<%= qs({ from: r.from_station, from_ref: 's:' + r.from_id, to: r.to_station, to_ref: 's:' + r.to_id, date: p.date }) %>">
+        <div class="d-flex justify-content-between align-items-start"><span class="text-muted-2"><%= r.from_province %></span><%- icon('arrow-right', 'text-action', 20) %></div>
+        <div class="pop-dest"><%= r.to_province %></div>
+        <div class="d-flex justify-content-between mt-3"><span class="small text-muted-2"><%= fmtDuration(r.duration) %></span><span class="fw-bold text-action">Từ <%= fmtMoney(r.min_price) %></span></div>
+      </a></div>
+      <% }); %>
+    </div>
+  </section>
+  <% } %>
+  <% if (news && news.length) { %>
+  <section class="mt-5" aria-labelledby="newsTitle">
+    <div class="d-flex justify-content-between align-items-end"><h2 class="home-h2" id="newsTitle">Tin tức mới</h2><a href="/news" class="small fw-semibold">Xem tất cả</a></div>
+    <div class="row g-3 mt-1">
+      <% news.forEach(function (n) { %>
+      <div class="col-12 col-md-4"><a class="news-card surface" href="/news/<%= n.slug %>"><strong><%= n.title %></strong><span class="small text-muted-2"><%= n.summary %></span></a></div>
+      <% }); %>
+    </div>
+  </section>
+  <% } %>
+</div>

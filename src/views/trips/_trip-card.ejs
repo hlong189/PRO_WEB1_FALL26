@@ -1,0 +1,45 @@
+<%# Biến: t (chuyến), p (tham số tìm) %>
+<% const low = t.available_seats > 0 && t.available_seats <= 5; const soldOut = t.available_seats <= 0;
+   const stopCls = t.rest_count > 0; %>
+<article class="trip-card surface" aria-label="Chuyến <%= fmtTime(t.departure_at) %> <%= t.operator || '' %>">
+  <div class="trip-card-main">
+    <div class="trip-op">
+      <span class="op-icon"><%- icon('bus-front', '', 22) %></span>
+      <div>
+        <div class="op-name"><%= t.operator || t.bus_name || 'Nhà xe' %></div>
+        <div class="op-sub"><%= busLabel(t.bus_type, t.total_seats) %><% if (t.trip_code) { %> · <%= t.trip_code %><% } %></div>
+      </div>
+    </div>
+    <div class="trip-times">
+      <div class="tt-col">
+        <div class="tt-time"><%= fmtTime(t.departure_at) %></div>
+        <div class="tt-place"><%= t.origin_name %></div>
+      </div>
+      <div class="tt-mid" aria-label="Thời gian di chuyển <%= fmtDuration(t.duration_minutes) %>">
+        <span><%= fmtDuration(t.duration_minutes) %></span>
+        <span class="tt-line"></span>
+        <% if (stopCls) { %><span class="tt-rest"><%= t.rest_count %> điểm dừng nghỉ</span><% } %>
+      </div>
+      <div class="tt-col">
+        <div class="tt-time"><%= fmtTime(t.arrival_at) %> <small class="text-muted-2"><%= nextDayLabel(t.departure_at, t.arrival_at) %></small></div>
+        <div class="tt-place"><%= t.destination_name %></div>
+      </div>
+    </div>
+    <% if (t.amenities && t.amenities.length) { %>
+    <ul class="amenity-row" aria-label="Tiện ích">
+      <% t.amenities.slice(0, 5).forEach(function (a) { %><li title="<%= AMENITY_LABELS[a] || a %>"><%- icon(AMENITY_ICONS[a] || 'check', '', 16) %> <span><%= AMENITY_LABELS[a] || a %></span></li><% }); %>
+    </ul>
+    <% } %>
+  </div>
+  <div class="trip-card-side">
+    <div class="trip-price"><%= fmtMoney(t.base_price) %></div>
+    <div class="trip-price-sub">/ hành khách</div>
+    <% if (soldOut) { %>
+      <div class="seat-left seat-out"><%- icon('circle-x', '', 16) %> Hết chỗ</div>
+      <a class="btn btn-secondary disabled" aria-disabled="true" tabindex="-1">Hết chỗ</a>
+    <% } else { %>
+      <div class="seat-left <%= low ? 'seat-low' : 'seat-ok' %>"><%- icon(low ? 'triangle-alert' : 'check', '', 16) %> Còn <%= t.available_seats %> chỗ</div>
+      <a class="btn btn-primary" href="/trips/<%= t.id %><%= p.passengers > 1 ? '?passengers=' + p.passengers : '' %>">Chọn chuyến</a>
+    <% } %>
+  </div>
+</article>

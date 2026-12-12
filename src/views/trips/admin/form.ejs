@@ -1,0 +1,158 @@
+<link rel="stylesheet" href="/css/trips.css">
+<% const isNew = mode === 'new'; const e = errors || {}; const F = form;
+   const action = isNew ? '/admin/trips' : '/admin/trips/' + trip.id;
+   const hasConflict = !!(conflict && conflict.conflicts && conflict.conflicts.length);
+   const errCount = Object.keys(e).length;
+   const routeObj = options.routes.find(function (r) { return String(r.id) === String(F.route_id); });
+   const busObj = options.buses.find(function (b) { return String(b.id) === String(F.bus_id); });
+   const stopsByStation = {}; options.stops.forEach(function (s) { (stopsByStation[s.station_name] = stopsByStation[s.station_name] || []).push(s); });
+   const stopRows = (F.stops && F.stops.length) ? F.stops : [];
+   const data = { routes: options.routes, stopRows: stopRows, locked: locked, isNew: isNew, excludeId: isNew ? 0 : trip.id, durationByRoute: {} };
+   options.routes.forEach(function (r) { data.durationByRoute[r.id] = r.estimated_duration_minutes; });
+   const busInfo = {}; options.buses.forEach(function (b) { busInfo[b.id] = { plate: b.license_plate, seats: b.seat_count, type: b.bus_type }; }); data.busInfo = busInfo;
+   const statusKey = isNew ? 'draft' : trip.status; %>
+<div class="admin-crumb"><a href="/admin/trips">Chuyến xe</a> / <%= isNew ? 'Tạo chuyến mới' : (trip.trip_code + ' / Chỉnh sửa') %></div>
+<div class="admin-page-head">
+  <div><h1><%= isNew ? 'Tạo chuyến xe' : 'Chỉnh sửa chuyến xe' %></h1>
+    <p class="text-muted-2 mb-0"><%= isNew ? 'Thiết lập chuyến cụ thể từ tuyến đường đã có. Các trường * là bắt buộc.' : (hasConflict ? 'Cập nhật lịch chạy và cấu hình chuyến. Dữ liệu chưa được lưu.' : 'Cập nhật lịch chạy và cấu hình chuyến.') %></p></div>
+  <span class="pill pill-<%= statusKey === 'active' ? 'success' : 'neutral' %>"><%= statusLabel('trip', statusKey) %></span>
+</div>
+
+<% if (hasConflict) { %>
+  <div class="banner banner-err" role="alert"><%- icon('triangle-alert', '', 22) %><div><b>Không thể lưu: xe đang được gán cho một chuyến khác.</b>Vui lòng chọn xe khả dụng hoặc điều chỉnh thời gian. Các thông tin khác vẫn được giữ nguyên.</div></div>
+<% } else if (formError) { %>
+  <div class="banner banner-err" role="alert"><%- icon('triangle-alert', '', 22) %><div><b><%= formError %></b></div></div>
+<% } else if (isNew) { %>
+  <div class="banner banner-info"><%- icon('info', '', 22) %><div><b>Chuyến mới sẽ được lưu dạng bản nháp.</b>Sau khi kiểm tra xe, điểm dừng, giá vé và giờ chạy, bạn có thể mở bán tại trang chi tiết.</div></div>
+<% } %>
+<% if (locked) { %><div class="banner banner-warn"><%- icon('lock', '', 22) %><div><%= lockedNote %></div></div><% } %>
+
+<form method="post" action="<%= action %>" id="tripForm" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="row g-4">
+    <div class="col-12 col-xl-8">
+      <section class="surface form-section" aria-labelledby="s1">
+        <h2 id="s1">1. Tuyến đường & lịch chạy</h2>
+        <div class="mb-3">
+          <label class="form-label" for="route_id">Tuyến đường *</label>
+          <select class="form-select <%= e.route_id ? 'is-bad' : '' %>" id="route_id" name="route_id" required <%= locked ? 'disabled' : '' %>>
+            <option value="">— Chọn tuyến đường —</option>
+            <% options.routes.forEach(function (r) { %><option value="<%= r.id %>" <%= String(F.route_id) === String(r.id) ? 'selected' : '' %>><%= r.name %></option><% }); %>
+          </select>
+          <% if (locked) { %><input type="hidden" name="route_id" value="<%= F.route_id %>"><% } %>
+          <% if (e.route_id) { %><div class="err-text"><%= e.route_id %></div><% } %>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label" for="departure_at">Khởi hành *</label>
+            <input type="datetime-local" class="form-control <%= e.departure_at ? 'is-bad' : '' %>" id="departure_at" name="departure_at" value="<%= F.departure_at %>" required <%= locked ? 'readonly' : '' %>>
+            <% if (e.departure_at) { %><div class="err-text"><%= e.departure_at %></div><% } %></div>
+          <div class="col-md-6"><label class="form-label" for="arrival_at">Dự kiến đến *</label>
+            <input type="datetime-local" class="form-control <%= e.arrival_at ? 'is-bad' : '' %>" id="arrival_at" name="arrival_at" value="<%= F.arrival_at %>" required <%= locked ? 'readonly' : '' %>>
+            <% if (e.arrival_at) { %><div class="err-text"><%= e.arrival_at %></div><% } %></div>
+        </div>
+        <div class="hint" id="durationHint">Thời gian di chuyển: <span data-duration>—</span> · Múi giờ Việt Nam (UTC+7)</div>
+      </section>
+
+      <section class="surface form-section" aria-labelledby="s2">
+        <h2 id="s2">2. Phương tiện & giá vé</h2>
+        <div class="mb-3">
+          <label class="form-label" for="bus_id">Xe phục vụ *</label>
+          <select class="form-select <%= (e.bus_id || hasConflict) ? 'is-bad' : '' %>" id="bus_id" name="bus_id" required <%= locked ? 'disabled' : '' %> aria-describedby="busStatus">
+            <option value="">— Chọn xe —</option>
+            <% options.buses.forEach(function (b) { %><option value="<%= b.id %>" <%= String(F.bus_id) === String(b.id) ? 'selected' : '' %>><%= b.license_plate %> · <%= busLabel(b.bus_type, b.seat_count) %><%= b.operator ? ' · ' + b.operator : '' %></option><% }); %>
+          </select>
+          <% if (locked) { %><input type="hidden" name="bus_id" value="<%= F.bus_id %>"><% } %>
+          <div id="busStatus" aria-live="polite">
+            <% if (hasConflict) { %><div class="err-text"><%- icon('triangle-alert', '', 16) %><span>Trùng lịch <%= fmtDayMonth(conflict.conflicts[0].departure_at) %>, <%= fmtTime(conflict.conflicts[0].departure_at) %> – <%= fmtDayMonth(conflict.conflicts[0].arrival_at) %>, <%= fmtTime(conflict.conflicts[0].arrival_at) %> · Chuyến <%= conflict.conflicts[0].trip_code %></span></div>
+            <% } else if (e.bus_id) { %><div class="err-text"><%= e.bus_id %></div><% } %>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label" for="base_price">Giá vé cơ bản *</label>
+            <input type="text" inputmode="numeric" class="form-control <%= e.base_price ? 'is-bad' : '' %>" id="base_price" name="base_price" value="<%= F.base_price !== '' && F.base_price !== undefined && !isNaN(Number(String(F.base_price).replace(/\./g, ''))) ? fmtNumber(String(F.base_price).replace(/\./g, '')) : F.base_price %>" required>
+            <% if (e.base_price) { %><div class="err-text"><%= e.base_price %></div><% } %></div>
+          <div class="col-md-6"><label class="form-label" for="unit">Đơn vị</label><input type="text" class="form-control" id="unit" value="VND / hành khách" disabled></div>
+        </div>
+      </section>
+
+      <section class="surface form-section" aria-labelledby="s3">
+        <div class="d-flex justify-content-between align-items-center mb-2"><h2 id="s3" class="mb-0">3. Điểm đón, dừng nghỉ & điểm trả</h2>
+          <% if (!locked) { %><button type="button" class="btn btn-outline-secondary" id="addStop">Thêm điểm</button><% } %></div>
+        <% if (e.stops) { %><div class="err-text mb-2"><%= e.stops %></div><% } %>
+        <div class="table-responsive">
+          <table class="table stops-table mb-0" id="stopsTable">
+            <thead><tr><th style="width:118px">#</th><th>Địa điểm</th><th style="width:200px">Thời gian</th><th style="width:140px">Vai trò</th><th style="width:96px">Nghỉ (phút)</th><th style="width:48px"></th></tr></thead>
+            <tbody id="stopsBody"></tbody>
+          </table>
+        </div>
+        <div class="text-muted-2 small mt-2" id="stopsEmpty" hidden>Chưa có điểm nào. Chọn tuyến để gợi ý tự động hoặc bấm “Thêm điểm”.</div>
+        <div class="hint">Điểm đón phải đứng trước điểm trả trong hành trình.<% if (locked) { %> Điểm đón/trả bị khóa vì chuyến đã có đơn.<% } %></div>
+      </section>
+
+      <section class="surface form-section" aria-labelledby="s4">
+        <h2 id="s4">4. Nhân viên phụ trách</h2>
+        <fieldset>
+          <legend class="form-label">Nhân viên được phân công</legend>
+          <% if (!options.staff.length) { %><div class="text-muted-2 small">Chưa có tài khoản nhân viên nào.</div><% } %>
+          <% options.staff.forEach(function (u) { %>
+          <div class="form-check"><input class="form-check-input" type="checkbox" name="staff_ids" value="<%= u.id %>" id="staff<%= u.id %>" <%= (F.staff_ids || []).map(Number).includes(u.id) ? 'checked' : '' %>><label class="form-check-label" for="staff<%= u.id %>"><%= u.full_name %> · Nhân viên soát vé <span class="text-muted-2 small">(<%= u.email %>)</span></label></div>
+          <% }); %>
+          <% if (e.staff_ids) { %><div class="err-text"><%= e.staff_ids %></div><% } %>
+        </fieldset>
+      </section>
+    </div>
+
+    <aside class="col-12 col-xl-4">
+      <section class="surface summary-card" aria-labelledby="sumTitle">
+        <h2 id="sumTitle">Tóm tắt chuyến</h2>
+        <div class="fw-bold text-primary fs-5 mt-3" data-sum="route"><%= routeObj ? routeObj.name : '—' %></div>
+        <div class="text-muted-2 mb-3" data-sum="time">—</div>
+        <hr>
+        <div class="summary-row"><span>Phương tiện</span><span data-sum="plate"><%= busObj ? busObj.license_plate : '—' %></span></div>
+        <div class="summary-row"><span>Sức chứa</span><span data-sum="seats"><%= busObj ? busLabel(busObj.bus_type, busObj.seat_count).replace(/^\S+( \S+)? /, '') : '—' %></span></div>
+        <div class="summary-row"><span>Điểm dừng</span><span data-sum="stops">0 địa điểm</span></div>
+        <div class="summary-row"><span>Nhân viên</span><span data-sum="staff">0 người</span></div>
+        <hr>
+        <div class="summary-row align-items-baseline"><span>Giá vé cơ bản</span><span class="fs-4" style="color:var(--color-action)" data-sum="price">—</span></div>
+      </section>
+
+      <% if (hasConflict) { %>
+      <section class="conflict-card" id="conflictCard" aria-live="polite">
+        <h2>Lịch xe đang bị trùng</h2>
+        <% conflict.conflicts.forEach(function (c) { %>
+        <div class="mt-3"><div class="fw-bold"><%= c.trip_code %> · <%= statusLabel('trip', c.status) %></div>
+          <div class="text-muted-2"><%= c.route_name %></div>
+          <div class="text-muted-2"><%= fmtTime(c.departure_at) %>, <%= fmtDayMonth(c.departure_at) %> → <%= fmtTime(c.arrival_at) %>, <%= fmtDayMonth(c.arrival_at) %></div></div>
+        <% }); %>
+        <hr style="border-color:#E0A34A">
+        <div class="fw-bold">Xe khác khả dụng</div>
+        <% if (conflict.alternatives && conflict.alternatives.length) { conflict.alternatives.forEach(function (b) { %>
+        <div class="alt-bus"><div class="fw-semibold"><%= b.license_plate %> · <%= busLabel(b.bus_type, b.seat_count) %></div><div class="small text-success">Không trùng lịch chạy</div>
+          <button type="button" class="btn btn-link p-0 small" data-pick-bus="<%= b.id %>">Chọn xe này</button></div>
+        <% }); } else { %><div class="small text-muted-2 mt-2">Không có xe nào rảnh trong khoảng thời gian này. Hãy đổi giờ chạy.</div><% } %>
+      </section>
+      <% } else { %>
+      <section class="surface summary-card" id="checkCard">
+        <h2 class="h5">Kiểm tra trước khi mở bán</h2>
+        <ul class="check-list">
+          <li data-check="route"><span class="no"><%- icon('circle', '', 18) %></span><span>Đã chọn tuyến và phương tiện</span></li>
+          <li data-check="future"><span class="no"><%- icon('circle', '', 18) %></span><span>Giờ khởi hành ở tương lai</span></li>
+          <li data-check="stops"><span class="no"><%- icon('circle', '', 18) %></span><span>Đã thiết lập điểm đón / trả</span></li>
+          <li data-check="price"><span class="no"><%- icon('circle', '', 18) %></span><span>Đã cấu hình giá vé</span></li>
+        </ul>
+        <p class="small text-muted-2 mb-0"><%= isNew ? 'Lưu nháp chưa cho phép khách đặt vé.' : (statusKey === 'active' ? 'Chuyến đang mở bán: thay đổi có hiệu lực ngay.' : 'Lưu nháp chưa cho phép khách đặt vé.') %></p>
+      </section>
+      <% } %>
+    </aside>
+  </div>
+
+  <div class="form-footer mt-2">
+    <span class="<%= (hasConflict || errCount) ? 'text-danger' : 'text-muted-2' %>" id="footMsg"><%= hasConflict ? 'Có 1 lỗi cần xử lý trước khi lưu.' : errCount ? 'Có ' + errCount + ' lỗi cần xử lý trước khi lưu.' : (isNew || statusKey === 'draft' ? 'Bản nháp chưa hiển thị trên trang tìm chuyến.' : 'Thay đổi có hiệu lực ngay sau khi lưu.') %></span>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary" href="<%= isNew ? '/admin/trips' : '/admin/trips/' + trip.id %>">Hủy thay đổi</a>
+      <button class="btn btn-primary" type="submit" id="saveBtn" <%= hasConflict ? 'disabled' : '' %>><%= isNew ? 'Lưu bản nháp' : 'Lưu thay đổi' %></button>
+    </div>
+  </div>
+</form>
+<script type="application/json" id="tripFormData"><%- JSON.stringify(Object.assign({}, data, { stopOptions: options.stops })).replace(/</g, '\\u003c') %></script>
+<script src="/js/trips/admin-form.js"></script>

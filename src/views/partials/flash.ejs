@@ -1,0 +1,6 @@
+<% if (typeof successMessages !== 'undefined' && successMessages.length) { %>
+  <div class="alert alert-success alert-dismissible fade show"><%= successMessages.join(', ') %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+<% } %>
+<% if (typeof errorMessages !== 'undefined' && errorMessages.length) { %>
+  <div class="alert alert-danger alert-dismissible fade show"><%= errorMessages.join(', ') %><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+<% } %>

@@ -1,0 +1,18 @@
+<h1 class="text-3xl font-bold text-primary mb-2">Câu hỏi thường gặp</h1>
+<p class="text-slate-500 mb-8">Giải đáp nhanh các thắc mắc về đặt vé, thanh toán và hủy vé.</p>
+<% const groups = {}; faqs.forEach(f => { (groups[f.category || 'Chung'] = groups[f.category || 'Chung'] || []).push(f); }); %>
+<% Object.keys(groups).forEach(cat => { %>
+  <h2 class="text-sm font-semibold uppercase tracking-wide text-action mt-8 mb-3"><%= cat %></h2>
+  <div class="space-y-3">
+    <% groups[cat].forEach(f => { %>
+      <details class="group bg-white border border-slate-200 rounded-xl shadow-sm open:shadow-md">
+        <summary class="cursor-pointer list-none flex items-center justify-between gap-4 px-5 py-4 font-semibold text-slate-800">
+          <span><%= f.question %></span><span class="text-action text-xl leading-none group-open:rotate-45 transition-transform">+</span>
+        </summary>
+        <p class="px-5 pb-5 text-slate-600 leading-relaxed"><%= f.answer %></p>
+      </details>
+    <% }) %>
+  </div>
+<% }) %>
+<% if (!faqs.length) { %><p class="text-slate-500">Chưa có câu hỏi nào.</p><% } %>
+<div class="mt-10 rounded-xl bg-blue-50 border border-blue-100 p-5 text-sm text-slate-700">Không tìm thấy câu trả lời? Hỏi <strong>Trợ lý vé xe</strong> ở góc phải màn hình hoặc gọi hotline <strong><%= config.hotline %></strong>.</div>

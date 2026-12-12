@@ -1,0 +1,13 @@
+<h1 class="page-title mb-1">Tin tức</h1>
+<p class="text-muted-2 mb-4">Thông báo, hướng dẫn và ưu đãi mới nhất từ <%= config.appName %>.</p>
+<div class="row g-3 news-list">
+<% newsList.forEach(n => { %>
+  <article class="col-md-6"><a class="news-card surface" href="/news/<%= n.slug %>">
+    <small class="text-muted-2"><%= fmt.dateTime(n.published_at) %></small>
+    <h2 class="h5 mb-0 text-primary-dark" style="color:var(--color-primary)"><%= n.title %></h2>
+    <span class="text-muted-2"><%= n.summary || '' %></span>
+    <span class="small fw-semibold text-action mt-auto">Đọc tiếp →</span>
+  </a></article>
+<% }) %>
+<% if (!newsList.length) { %><p class="text-muted-2">Chưa có tin tức.</p><% } %>
+</div>
