@@ -111,15 +111,49 @@
   var checkBus = (App.debounce || function (f) { return f; })(async function () {
     if (locked || !bus.value || !dep.value || !arr.value) { setBus(true, null); return; }
     var my = ++seq;
+<<<<<<< HEAD
     var q = new URLSearchParams({ bus_id: bus.value, departure_at: dep.value, arrival_at: arr.value, exclude: data.excludeId || 0 });
+=======
+    var q = new URLSearchParams({ route_id: route.value || '', bus_id: bus.value, departure_at: dep.value, arrival_at: arr.value, exclude: data.excludeId || 0 });
+>>>>>>> 440519b (Cap nhat source code moi)
     try {
       var r = await App.api('/admin/trips/bus-check?' + q.toString());
       if (my !== seq || !r.ok || !r.json.data.checked) return;
       var x = r.json.data;
+<<<<<<< HEAD
+=======
+      if (x.problems && x.problems.length && !x.conflicts.length) { setBus(false, x.problems[0]); if (save) save.disabled = true; return; }
+>>>>>>> 440519b (Cap nhat source code moi)
       if (x.available) { setBus(true, 'Xe khả dụng trong khoảng thời gian đã chọn.'); if (save && !document.getElementById('conflictCard')) save.disabled = false; }
       else { var c = x.conflicts[0]; setBus(false, 'Trùng lịch ' + c.departure_at.slice(8, 10) + '/' + c.departure_at.slice(5, 7) + ', ' + c.departure_at.slice(11) + ' – ' + c.arrival_at.slice(8, 10) + '/' + c.arrival_at.slice(5, 7) + ', ' + c.arrival_at.slice(11) + ' · Chuyến ' + c.trip_code + (x.alternatives.length ? ' · Xe khả dụng: ' + x.alternatives.map(function (b) { return b.license_plate; }).join(', ') : '')); }
     } catch (e) { /* bỏ qua: server vẫn kiểm tra khi lưu */ }
   }, 300);
+<<<<<<< HEAD
+=======
+  /* Đánh dấu các xe không phù hợp ngay trong ô chọn (khác tỉnh, trùng lịch, thiếu thời gian nghỉ) */
+  var busLabels = {}; Array.prototype.forEach.call(bus ? bus.options : [], function (o) { busLabels[o.value] = o.textContent; });
+  var optSeq = 0;
+  var loadBusOptions = (App.debounce || function (f) { return f; })(async function () {
+    if (locked || !bus || !route.value || !dep.value || !arr.value) return;
+    var my = ++optSeq;
+    var q = new URLSearchParams({ route_id: route.value, departure_at: dep.value, arrival_at: arr.value, exclude: data.excludeId || 0 });
+    try {
+      var r = await App.api('/admin/trips/bus-options?' + q.toString());
+      if (my !== optSeq || !r.ok || !r.json.data.checked) return;
+      var m = r.json.data.buses, okCount = 0;
+      Array.prototype.forEach.call(bus.options, function (o) {
+        if (!o.value) return;
+        var pr = m[o.value] || [];
+        o.disabled = pr.length > 0 && String(o.value) !== String(bus.value);
+        o.textContent = busLabels[o.value] + (pr.length ? '  ✕ ' + pr[0] : '  ✓ Phù hợp');
+        if (!pr.length) okCount++;
+      });
+      var hint = $('busHint'); if (hint) hint.textContent = okCount ? okCount + ' xe phù hợp với tuyến và giờ đã chọn.' : 'Không có xe nào phù hợp. Hãy đổi giờ khởi hành hoặc tuyến.';
+    } catch (e) { /* bỏ qua */ }
+  }, 300);
+  [route, dep, arr].forEach(function (el) { el && ['change', 'input'].forEach(function (ev) { el.addEventListener(ev, loadBusOptions); }); });
+  loadBusOptions();
+>>>>>>> 440519b (Cap nhat source code moi)
   bus && bus.addEventListener('change', function () { var cc = $('conflictCard'); if (cc) { cc.hidden = true; } if (save) save.disabled = false; var fm = $('footMsg'); if (fm && cc) { fm.textContent = ''; fm.className = 'text-muted-2'; } refresh(); checkBus(); });
   document.querySelectorAll('[data-pick-bus]').forEach(function (b) { b.addEventListener('click', function () { bus.value = b.dataset.pickBus; bus.dispatchEvent(new Event('change')); bus.focus(); }); });
 

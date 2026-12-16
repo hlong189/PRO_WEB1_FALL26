@@ -50,4 +50,19 @@ function layout(title, bodyHtml) {
   <p style="color:#5B6678;font-size:12px;margin-top:24px">Hotline ${config.hotline}. Email này được gửi tự động, vui lòng không trả lời.</p></div></div>`;
 }
 
+<<<<<<< HEAD
 module.exports = { sendMail, layout };
+=======
+/** Kiểm tra kết nối SMTP lúc khởi động và ghi log rõ ràng để dễ chẩn đoán. */
+async function verifyMail() {
+  if (config.mail.transport !== 'smtp') return console.warn('[mail] MAIL_TRANSPORT=json: email chỉ được in ra log, KHÔNG gửi đi. Đặt MAIL_TRANSPORT=smtp để gửi thật.');
+  try {
+    await getTransporter().verify();
+    console.log(`[mail] SMTP sẵn sàng: ${config.mail.host}:${config.mail.port}${config.mail.user ? ' (đăng nhập ' + config.mail.user + ')' : ''}`);
+  } catch (e) {
+    console.error(`[mail] KHÔNG kết nối được SMTP ${config.mail.host}:${config.mail.port} – ${e.message}`);
+  }
+}
+
+module.exports = { sendMail, layout, verifyMail };
+>>>>>>> 440519b (Cap nhat source code moi)

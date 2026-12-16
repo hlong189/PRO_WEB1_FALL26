@@ -25,7 +25,10 @@
         </div>
       </div>
       <main id="main" class="admin-content">
+<<<<<<< HEAD
         <%- include('../partials/flash') %>
+=======
+>>>>>>> 440519b (Cap nhat source code moi)
         <div id="ajax-alert-box"></div>
         <%- body %>
       </main>
@@ -35,6 +38,7 @@
   <%- include('../partials/scripts') %>
   <script>
     document.getElementById('adminSidebarToggle')?.addEventListener('click', function () { document.getElementById('adminSidebar').classList.toggle('open'); });
+<<<<<<< HEAD
     // Helper gọi API AJAX thống nhất
     async function apiRequest(url, method = 'GET', body = null) {
       const options = {
@@ -44,10 +48,53 @@
       if (body) options.body = JSON.stringify(body);
       const res = await fetch(url, options);
       const data = await res.json();
+=======
+    // Thông báo flash từ server (các biểu mẫu gửi theo kiểu form, ví dụ chuyến xe)
+    const SERVER_FLASH = <%- JSON.stringify({ success: (typeof successMessages !== 'undefined' ? successMessages : []), error: (typeof errorMessages !== 'undefined' ? errorMessages : []) }).replace(/</g, '\\u003c') %>;
+    document.addEventListener('DOMContentLoaded', () => {
+      SERVER_FLASH.success.forEach(m => toast(m, 'success'));
+      SERVER_FLASH.error.forEach(m => toast(m, 'danger'));
+    });
+    // ===== Thông báo (toast) =====
+    function toast(message, type = 'success') {
+      let box = document.getElementById('toast-box');
+      if (!box) { box = document.createElement('div'); box.id = 'toast-box'; box.className = 'toast-box'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
+      const el = document.createElement('div');
+      el.className = 'app-toast app-toast-' + type; el.setAttribute('role', type === 'danger' ? 'alert' : 'status');
+      const icon = { success: '✓', danger: '✕', warning: '!', info: 'i' }[type] || 'i';
+      el.innerHTML = '<span class="app-toast-icon">' + icon + '</span><span class="app-toast-msg"></span><button type="button" class="app-toast-x" aria-label="Đóng">×</button>';
+      el.querySelector('.app-toast-msg').textContent = message;
+      const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 250); };
+      el.querySelector('.app-toast-x').onclick = close;
+      box.appendChild(el);
+      setTimeout(close, type === 'danger' ? 9000 : 5000);
+    }
+    function showAlert(message, type = 'danger') { toast(message, type); }
+    window.App = window.App || {}; window.App.toast = toast;
+    // Thông báo lưu qua lần tải lại trang (sau khi thêm/sửa/xóa thành công)
+    function toastNext(message, type = 'success') { try { sessionStorage.setItem('toast-next', JSON.stringify({ message, type })); } catch (e) {} }
+    document.addEventListener('DOMContentLoaded', () => {
+      try { const t = JSON.parse(sessionStorage.getItem('toast-next') || 'null'); if (t) { sessionStorage.removeItem('toast-next'); toast(t.message, t.type); } } catch (e) {}
+    });
+
+    const ENTITY = { stations: 'bến xe', stops: 'điểm đón/trả', routes: 'tuyến đường', buses: 'xe', 'seat-layouts': 'sơ đồ ghế', news: 'tin tức', faqs: 'câu hỏi', policies: 'chính sách', promotions: 'khuyến mãi', trips: 'chuyến xe', users: 'người dùng', bookings: 'đặt chỗ' };
+    function successText(url, method) {
+      const m = /\/admin\/([a-z-]+)/.exec(url); const name = m ? (ENTITY[m[1]] || m[1]) : 'dữ liệu';
+      const verb = method === 'POST' ? 'Thêm' : method === 'DELETE' ? 'Xóa' : 'Cập nhật';
+      return verb + ' ' + name + ' thành công';
+    }
+    // Helper gọi API AJAX thống nhất: thành công -> lưu thông báo hiển thị sau khi tải lại; thất bại -> ném lỗi để trang hiện toast đỏ
+    async function apiRequest(url, method = 'GET', body = null, opts = {}) {
+      const options = { method, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' } };
+      if (body) options.body = JSON.stringify(body);
+      let res, data;
+      try { res = await fetch(url, options); data = await res.json(); } catch (e) { throw new Error('Không kết nối được máy chủ. Vui lòng thử lại.'); }
+>>>>>>> 440519b (Cap nhat source code moi)
       if (!res.ok || !data.success) {
         const detail = data.errors?.length ? ': ' + data.errors.map(e => e.message).join(', ') : '';
         throw new Error((data.message || 'Thao tác thất bại') + detail);
       }
+<<<<<<< HEAD
       return data;
     }
 
@@ -59,6 +106,12 @@
         </div>`;
     }
   </script>
+=======
+      if (method !== 'GET' && !opts.silent) { const msg = successText(url, method); if (opts.reload === false) toast(msg); else toastNext(msg); }
+      return data;
+    }
+</script>
+>>>>>>> 440519b (Cap nhat source code moi)
   <script>
     // Ô lọc nhanh cho mọi bảng danh sách trong trang quản trị
     document.querySelectorAll('.admin-content table').forEach(function (t) {

@@ -99,8 +99,26 @@ function load() {
   web.get('/forgot-password', (_req, res) => res.render('auth/forgot-password', { layout: 'layouts/auth', title: 'Quên mật khẩu' }));
   web.get('/reset-password', (req,res)=>res.render('auth/reset-password',{layout:'layouts/auth',title:'Đặt lại mật khẩu',token:String(req.query.token||'')}));
   web.get('/account/profile', require('../middlewares/auth').requireAuth, async (req, res, next) => {
+<<<<<<< HEAD
     try { const user = await require('../config/db').one('SELECT id, full_name, email, phone FROM users WHERE id=$1', [req.user.id]); res.renderMain('auth/profile', { title: 'Hồ sơ tài khoản', profile: user }); }
     catch (error) { next(error); }
+=======
+    try {
+      const db = require('../config/db');
+      const user = await db.one('SELECT id, full_name, email, phone, role, email_verified_at, created_at FROM users WHERE id=$1', [req.user.id]);
+      const stats = await db.one(
+        `SELECT count(*)::int AS total,
+                count(*) FILTER (WHERE b.status = 'confirmed' AND t.departure_at > now())::int AS upcoming,
+                count(*) FILTER (WHERE b.status = 'confirmed')::int AS paid,
+                coalesce(sum(b.total_amount) FILTER (WHERE b.status = 'confirmed'), 0)::bigint AS spent
+           FROM bookings b JOIN trips t ON t.id = b.trip_id WHERE b.user_id = $1`, [user.id]);
+      const recent = await db.many(
+        `SELECT b.booking_code, b.status, b.total_amount, t.departure_at, r.name AS route_name
+           FROM bookings b JOIN trips t ON t.id = b.trip_id JOIN routes r ON r.id = t.route_id
+          WHERE b.user_id = $1 ORDER BY b.created_at DESC LIMIT 4`, [user.id]);
+      res.renderMain('auth/profile', { title: 'Hồ sơ tài khoản', profile: user, stats, recent });
+    } catch (error) { next(error); }
+>>>>>>> 440519b (Cap nhat source code moi)
   });
   web.get('/news', async (_req,res,next)=>{ try { const newsList=await require('../modules/content/news/news.service').listNews(true); return res.renderMain('content/news',{title:'Tin tức',newsList}); } catch(error){return next(error);} });
   web.get('/news/:slug', async (req,res,next)=>{ try { const article=await require('../config/db').one("SELECT title,summary,content,published_at FROM news WHERE slug=$1 AND status='published'",[req.params.slug]); if(!article)return res.status(404).render('errors/404',{message:'Không tìm thấy bài viết'}); return res.renderMain('content/news-detail',{title:article.title,article}); } catch(error){return next(error);} });

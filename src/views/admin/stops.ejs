@@ -13,7 +13,14 @@
     </div>
     <div class="col-md-2">
       <label class="form-label">Tỉnh / Thành *</label>
+<<<<<<< HEAD
       <input type="text" name="province" class="form-control" placeholder="TP. Hồ Chí Minh" required>
+=======
+      <select name="province" class="form-select" required>
+        <option value="">— Chọn tỉnh/thành —</option>
+        <% PROVINCES.forEach(p => { %><option value="<%= p %>"><%= p %></option><% }) %>
+      </select>
+>>>>>>> 440519b (Cap nhat source code moi)
     </div>
     <div class="col-md-2">
       <label class="form-label">Loại điểm</label>

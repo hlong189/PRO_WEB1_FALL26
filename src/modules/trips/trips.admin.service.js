@@ -141,6 +141,65 @@ async function alternativeBuses(busId, dep, arr, excludeTripId = 0) {
   );
 }
 
+<<<<<<< HEAD
+=======
+
+/* ----------------------------- Tính khả thi của xe (vị trí + thời gian nghỉ) ----------------------------- */
+
+const MIN_REST_MINUTES = 60; // thời gian nghỉ tối thiểu giữa hai chuyến liên tiếp của một xe
+const fmtDT = (d) => { const p = vnParts(new Date(d)); return `${pad(p.hours)}:${pad(p.minutes)} ${pad(p.day)}/${pad(p.month)}`; };
+
+/**
+ * Trả về danh sách lý do xe KHÔNG thể chạy chuyến (tuyến, giờ đi, giờ đến). Rỗng = xe phù hợp.
+ * Quy tắc: không trùng lịch; xe phải đang ở tỉnh xuất phát (theo chuyến liền trước);
+ * nghỉ tối thiểu MIN_REST_MINUTES; chuyến liền sau phải xuất phát từ tỉnh mà xe sẽ đến.
+ */
+async function busProblems(busId, routeId, dep, arr, excludeId = 0, client) {
+  const route = await db.one(
+    `SELECT os.province AS o_prov, ds.province AS d_prov
+       FROM routes r JOIN stations os ON os.id = r.origin_station_id JOIN stations ds ON ds.id = r.destination_station_id WHERE r.id = $1`,
+    [routeId], client
+  );
+  if (!route) return [];
+  const problems = [];
+  const overlap = await findBusConflicts(busId, dep, arr, excludeId, client);
+  if (overlap.length) problems.push({ code: 'overlap', message: `Trùng lịch với chuyến ${overlap[0].trip_code} (${fmtDT(overlap[0].departure_at)} → ${fmtDT(overlap[0].arrival_at)})` });
+  const sel = `SELECT t.trip_code, t.departure_at, t.arrival_at, os.province AS o_prov, ds.province AS d_prov
+                 FROM trips t JOIN routes r ON r.id = t.route_id
+                 JOIN stations os ON os.id = r.origin_station_id JOIN stations ds ON ds.id = r.destination_station_id
+                WHERE t.bus_id = $1 AND t.status <> 'cancelled' AND t.id <> $2`;
+  const prev = await db.one(`${sel} AND t.arrival_at <= $3 ORDER BY t.arrival_at DESC LIMIT 1`, [busId, excludeId, dep], client);
+  if (prev) {
+    if (prev.d_prov !== route.o_prov) problems.push({ code: 'location', message: `Xe đang ở ${prev.d_prov} (kết thúc chuyến ${prev.trip_code} lúc ${fmtDT(prev.arrival_at)}), không thể xuất phát từ ${route.o_prov}` });
+    else if ((new Date(dep) - new Date(prev.arrival_at)) / 60000 < MIN_REST_MINUTES) problems.push({ code: 'rest', message: `Xe vừa kết thúc chuyến ${prev.trip_code} lúc ${fmtDT(prev.arrival_at)}, cần nghỉ tối thiểu ${MIN_REST_MINUTES} phút` });
+  }
+  const next = await db.one(`${sel} AND t.departure_at >= $3 ORDER BY t.departure_at ASC LIMIT 1`, [busId, excludeId, arr], client);
+  if (next) {
+    if (next.o_prov !== route.d_prov) problems.push({ code: 'location', message: `Xe đã có chuyến ${next.trip_code} xuất phát từ ${next.o_prov} lúc ${fmtDT(next.departure_at)}, không kịp quay về từ ${route.d_prov}` });
+    else if ((new Date(next.departure_at) - new Date(arr)) / 60000 < MIN_REST_MINUTES) problems.push({ code: 'rest', message: `Chuyến ${next.trip_code} của xe khởi hành lúc ${fmtDT(next.departure_at)}, không đủ ${MIN_REST_MINUTES} phút nghỉ` });
+  }
+  return problems;
+}
+
+/** Mọi xe đang hoạt động kèm trạng thái phù hợp/lý do (cho ô chọn xe). */
+async function busOptions(routeId, dep, arr, excludeId = 0) {
+  const buses = await db.many(`SELECT id FROM buses WHERE status = 'active' ORDER BY license_plate`);
+  const out = {};
+  for (const b of buses) {
+    const pr = await busProblems(b.id, routeId, dep, arr, excludeId);
+    out[b.id] = pr.map((x) => x.message);
+  }
+  return out;
+}
+
+async function assertBusFeasible(client, d, excludeId = 0) {
+  const pr = await busProblems(d.bus_id, d.route_id, d.departure_at, d.arrival_at, excludeId, client);
+  const other = pr.filter((x) => x.code !== 'overlap');
+  if (pr.some((x) => x.code === 'overlap')) await throwBusConflict(d.bus_id, d.departure_at, d.arrival_at, excludeId);
+  if (other.length) throw E.validation([{ field: 'bus_id', message: other[0].message }]);
+}
+
+>>>>>>> 440519b (Cap nhat source code moi)
 /* ----------------------------- Đọc 1 chuyến ----------------------------- */
 
 async function getForAdmin(id) {
@@ -250,6 +309,10 @@ async function createTrip(d) {
   return db.withTransaction(async (client) => {
     await validateRefs(client, d);
     if (d.departure_at.getTime() <= Date.now()) throw E.validation([{ field: 'departure_at', message: 'Giờ khởi hành phải ở tương lai' }]);
+<<<<<<< HEAD
+=======
+    await assertBusFeasible(client, d, 0);
+>>>>>>> 440519b (Cap nhat source code moi)
     const code = await nextTripCode(client, d.departure_at);
     let trip;
     try {
@@ -289,6 +352,10 @@ async function updateTrip(id, d) {
       if (!hasBookings && trip.status === 'active' && next.bus_id !== trip.bus_id) {
         throw E.unprocessable('TRIP_BUS_LOCKED', 'Chuyến đang mở bán, không thể đổi xe (đã sinh sơ đồ ghế). Hãy chuyển về bản nháp hoặc tạo chuyến mới.');
       }
+<<<<<<< HEAD
+=======
+      if (!hasBookings) await assertBusFeasible(client, next, id);
+>>>>>>> 440519b (Cap nhat source code moi)
       try {
         await client.query('SAVEPOINT upd');
         await db.query(
@@ -358,6 +425,12 @@ module.exports = {
   formOptions,
   routeDefaults,
   findBusConflicts,
+<<<<<<< HEAD
+=======
+  busProblems,
+  busOptions,
+  MIN_REST_MINUTES,
+>>>>>>> 440519b (Cap nhat source code moi)
   alternativeBuses,
   getForAdmin,
   publishChecklist,

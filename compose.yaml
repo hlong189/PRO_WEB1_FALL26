@@ -40,6 +40,7 @@ services:
       SESSION_SECRET: ${SESSION_SECRET:-demo-session-secret-change-me}
       CSRF_SECRET: ${CSRF_SECRET:-demo-csrf-secret-change-me}
       TICKET_QR_SECRET: ${TICKET_QR_SECRET:-demo-qr-secret-change-me}
+<<<<<<< HEAD
       # Mặc định gửi vào Mailpit (xem tại http://localhost:8025). Muốn gửi thư thật: đặt SMTP_HOST/PORT/USER/PASSWORD trong .env (vd Gmail: smtp.gmail.com:587 + App Password)
       MAIL_TRANSPORT: ${MAIL_TRANSPORT:-smtp}
       SMTP_HOST: ${SMTP_HOST:-mailpit}
@@ -47,6 +48,16 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-BusTicket <no-reply@busticket.local>}
+=======
+      # Mặc định gửi vào Mailpit (xem tại http://localhost:8025). Muốn gửi thư thật: đặt DOCKER_SMTP_HOST/PORT/USER/PASSWORD/DOCKER_MAIL_FROM trong .env (vd Gmail: smtp.gmail.com:587 + App Password)
+      # Dùng biến riêng cho Docker (tiền tố DOCKER_) để không bị lẫn với SMTP_HOST=localhost trong .env chạy local
+      MAIL_TRANSPORT: smtp
+      SMTP_HOST: ${DOCKER_SMTP_HOST:-mailpit}
+      SMTP_PORT: ${DOCKER_SMTP_PORT:-1025}
+      SMTP_USER: ${DOCKER_SMTP_USER:-}
+      SMTP_PASSWORD: ${DOCKER_SMTP_PASSWORD:-}
+      MAIL_FROM: ${DOCKER_MAIL_FROM:-BusTicket <no-reply@busticket.local>}
+>>>>>>> 440519b (Cap nhat source code moi)
     ports:
       - "${PORT:-3000}:3000"
 volumes:

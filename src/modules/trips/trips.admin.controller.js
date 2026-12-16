@@ -177,17 +177,38 @@ const routeDefaults = wrap(async (req, res) => {
   sendSuccess(res, await admin.routeDefaults(id));
 });
 
+<<<<<<< HEAD
+=======
+const busOptions = wrap(async (req, res) => {
+  const route = Number(req.query.route_id);
+  const dep = parseInputLocal(req.query.departure_at);
+  const arr = parseInputLocal(req.query.arrival_at);
+  if (!Number.isInteger(route) || route <= 0 || !dep || !arr || arr <= dep) return sendSuccess(res, { checked: false, buses: {} });
+  sendSuccess(res, { checked: true, min_rest: admin.MIN_REST_MINUTES, buses: await admin.busOptions(route, dep, arr, Number(req.query.exclude) || 0) });
+});
+
+>>>>>>> 440519b (Cap nhat source code moi)
 const busCheck = wrap(async (req, res) => {
   const bus = Number(req.query.bus_id);
   const dep = parseInputLocal(req.query.departure_at);
   const arr = parseInputLocal(req.query.arrival_at);
   if (!Number.isInteger(bus) || !dep || !arr || arr <= dep) return sendSuccess(res, { checked: false });
   const exclude = Number(req.query.exclude) || 0;
+<<<<<<< HEAD
+=======
+  const route = Number(req.query.route_id) || 0;
+  const problems = route ? (await admin.busProblems(bus, route, dep, arr, exclude)).filter((x) => x.code !== 'overlap').map((x) => x.message) : [];
+>>>>>>> 440519b (Cap nhat source code moi)
   const conflicts = await admin.findBusConflicts(bus, dep, arr, exclude);
   const alternatives = conflicts.length ? await admin.alternativeBuses(bus, dep, arr, exclude) : [];
   sendSuccess(res, {
     checked: true,
+<<<<<<< HEAD
     available: conflicts.length === 0,
+=======
+    available: conflicts.length === 0 && problems.length === 0,
+    problems,
+>>>>>>> 440519b (Cap nhat source code moi)
     conflicts: conflicts.map((c) => ({ id: c.id, trip_code: c.trip_code, status: c.status, route_name: c.route_name, departure_at: toInputLocal(c.departure_at), arrival_at: toInputLocal(c.arrival_at) })),
     alternatives,
   });
@@ -247,5 +268,9 @@ const apiCancel = wrap(async (req, res) => {
 
 module.exports = {
   indexPage, newPage, createAction, editPage, updateAction, showPage, statusAction,
+<<<<<<< HEAD
   routeDefaults, busCheck, apiList, apiGet, apiCreate, apiUpdate, apiStatus, apiCancel, apiTripSchema, parseOrThrow, toIsoVn, base,
+=======
+  routeDefaults, busCheck, busOptions, apiList, apiGet, apiCreate, apiUpdate, apiStatus, apiCancel, apiTripSchema, parseOrThrow, toIsoVn, base,
+>>>>>>> 440519b (Cap nhat source code moi)
 };

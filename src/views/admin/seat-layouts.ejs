@@ -16,11 +16,19 @@
         </div>
         <div class="col-4">
           <label class="form-label">Số hàng</label>
+<<<<<<< HEAD
           <input type="number" id="layout-rows" value="6" min="1" max="15" onchange="renderBuilder()" class="form-control">
         </div>
         <div class="col-4">
           <label class="form-label">Số cột</label>
           <input type="number" id="layout-cols" value="3" min="1" max="6" onchange="renderBuilder()" class="form-control">
+=======
+          <input type="number" id="layout-rows" value="6" min="1" max="12" onchange="renderBuilder()" class="form-control">
+        </div>
+        <div class="col-4">
+          <label class="form-label">Số cột</label>
+          <input type="number" id="layout-cols" value="3" min="1" max="4" onchange="renderBuilder()" class="form-control">
+>>>>>>> 440519b (Cap nhat source code moi)
         </div>
       </div>
       <div class="mb-3">
@@ -65,10 +73,24 @@
 
 <script>
   const state = {};
+<<<<<<< HEAD
   function renderBuilder() {
     const floors = Number(document.getElementById('layout-floors').value);
     const rows = Number(document.getElementById('layout-rows').value);
     const cols = Number(document.getElementById('layout-cols').value);
+=======
+  const MAX_ROWS = 12, MAX_COLS = 4, MAX_SEATS = 48;
+  function clampInput(id, max) {
+    const el = document.getElementById(id); let v = Math.round(Number(el.value));
+    if (!Number.isFinite(v) || v < 1) v = 1;
+    if (v > max) { v = max; showAlert('Giá trị tối đa là ' + max + (id === 'layout-rows' ? ' hàng' : ' cột'), 'warning'); }
+    el.value = v; return v;
+  }
+  function renderBuilder() {
+    const floors = Number(document.getElementById('layout-floors').value);
+    const rows = clampInput('layout-rows', MAX_ROWS);
+    const cols = clampInput('layout-cols', MAX_COLS);
+>>>>>>> 440519b (Cap nhat source code moi)
     const box = document.getElementById('grid-preview');
     box.innerHTML = '';
 
@@ -93,7 +115,14 @@
       html += `</div></div></div>`;
       box.innerHTML += html;
     }
+<<<<<<< HEAD
     document.getElementById('seat-count').innerText = Object.values(state).filter(Boolean).length;
+=======
+    let total = 0;
+    for (let f = 1; f <= floors; f++) for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (state[`${f}-${r}-${c}`]) total++;
+    const cEl = document.getElementById('seat-count'); cEl.innerText = total;
+    cEl.style.color = total > MAX_SEATS ? '#DC2626' : '';
+>>>>>>> 440519b (Cap nhat source code moi)
   }
 
   async function saveLayout() {
@@ -102,6 +131,10 @@
     const cols = Number(document.getElementById('layout-cols').value);
     const seat_type = document.getElementById('layout-type').value;
     const seats = [];
+<<<<<<< HEAD
+=======
+    if (!document.getElementById('layout-name').value.trim()) return showAlert('Vui lòng nhập tên sơ đồ ghế');
+>>>>>>> 440519b (Cap nhat source code moi)
     for (let f = 1; f <= floors; f++) {
       const prefix = f === 1 ? 'A' : 'B';
       let num = 1;
@@ -113,6 +146,11 @@
         }
       }
     }
+<<<<<<< HEAD
+=======
+    if (!seats.length) return showAlert('Sơ đồ phải có ít nhất 1 ghế');
+    if (seats.length > MAX_SEATS) return showAlert('Sơ đồ có ' + seats.length + ' ghế, tối đa ' + MAX_SEATS + ' ghế. Hãy giảm số hàng/cột hoặc bỏ bớt ghế.');
+>>>>>>> 440519b (Cap nhat source code moi)
     try {
       await apiRequest('/api/v1/admin/seat-layouts', 'POST', {
         name: document.getElementById('layout-name').value,
