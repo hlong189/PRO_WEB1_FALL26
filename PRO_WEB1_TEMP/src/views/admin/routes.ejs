@@ -1,0 +1,95 @@
+<div class="card-ds p-4 mb-4">
+  <h2 class="h6 fw-semibold mb-3">Thiết lập tuyến đường & Lộ trình điểm dừng</h2>
+  <form id="form-route" class="row g-3">
+    <div class="col-md-2">
+      <label class="form-label">Mã tuyến *</label>
+      <input type="text" name="code" class="form-control" placeholder="SG-NT-01" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Bến đi *</label>
+      <select name="origin_station_id" class="form-select" required>
+        <% stations.forEach(s => { %><option value="<%= s.id %>"><%= s.name %></option><% }) %>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Bến đến *</label>
+      <select name="destination_station_id" class="form-select" required>
+        <% stations.forEach(s => { %><option value="<%= s.id %>"><%= s.name %></option><% }) %>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Quãng đường (km) *</label>
+      <input type="number" name="distance_km" class="form-control" min="1" required>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Thời gian (phút) *</label>
+      <input type="number" name="estimated_duration_mins" class="form-control" min="1" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Giá vé cơ bản (VNĐ) *</label>
+      <input type="number" name="base_price" class="form-control" min="1000" step="1000" required>
+    </div>
+    <div class="col-md-9 d-flex align-items-end justify-content-between">
+      <button type="button" onclick="addStopRow()" class="btn btn-outline-primary">+ Thêm điểm dừng trên tuyến</button>
+      <button type="submit" class="btn btn-primary">Lưu tuyến đường</button>
+    </div>
+    <div id="stops-wrapper" class="col-12 d-flex flex-column gap-2"></div>
+  </form>
+</div>
+
+<div class="d-flex flex-column gap-3">
+  <% routes.forEach(r => { %>
+    <div class="card-ds p-3 d-flex justify-content-between align-items-center">
+      <div>
+        <span class="badge rounded-pill badge-ds-info me-2"><%= r.code %></span>
+        <strong><%= r.origin_station_name %> &rarr; <%= r.destination_station_name %></strong>
+        <div class="text-secondary small mt-1 tabular-nums">
+          Giá gốc: <strong><%= Number(r.base_price).toLocaleString('vi-VN') %>đ</strong> | <%= r.distance_km %> km | <%= r.estimated_duration_mins %> phút
+        </div>
+        <div class="text-secondary small mt-1">
+          Điểm dừng: <%= r.stops.length ? r.stops.map(st => `${st.stop_name} (+${st.arrival_offset_mins}p)`).join(' → ') : 'Chạy thẳng' %>
+        </div>
+      </div>
+      <button onclick="confirmDelete('/api/v1/admin/routes/<%= r.id %>')" class="btn btn-outline-danger btn-sm">Xóa tuyến</button>
+    </div>
+  <% }) %>
+</div>
+
+<script>
+  const allStops = <%- JSON.stringify(stops) %>;
+  function addStopRow() {
+    const row = document.createElement('div');
+    row.className = 'row g-2 align-items-center stop-item bg-light p-2 rounded';
+    row.innerHTML = `
+      <div class="col-md-5">
+        <select class="form-select stop-id">${allStops.map(s => `<option value="${s.id}">${s.name} (${s.province})</option>`).join('')}</select>
+      </div>
+      <div class="col-md-3">
+        <input type="number" class="form-control stop-offset" placeholder="Phút từ lúc xuất bến" value="30" min="0">
+      </div>
+      <div class="col-md-2">
+        <div class="form-check">
+          <input class="form-check-input stop-selectable" type="checkbox" checked>
+          <label class="form-check-label small">Khách được chọn</label>
+        </div>
+      </div>
+      <div class="col-md-2 text-end">
+        <button type="button" onclick="this.closest('.stop-item').remove()" class="btn btn-outline-danger btn-sm">Gỡ</button>
+      </div>`;
+    document.getElementById('stops-wrapper').appendChild(row);
+  }
+
+  document.getElementById('form-route').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = Object.fromEntries(new FormData(e.target));
+    payload.stops = Array.from(document.querySelectorAll('.stop-item')).map(el => ({
+      stop_id: Number(el.querySelector('.stop-id').value),
+      arrival_offset_mins: Number(el.querySelector('.stop-offset').value),
+      is_customer_selectable: el.querySelector('.stop-selectable').checked
+    }));
+    try {
+      await apiRequest('/api/v1/admin/routes', 'POST', payload);
+      window.location.reload();
+    } catch (err) { showAlert(err.message); }
+  });
+</script>

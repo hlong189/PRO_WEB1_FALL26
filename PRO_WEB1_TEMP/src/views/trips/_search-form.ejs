@@ -1,0 +1,44 @@
+<%# Biến: p (tham số đã chuẩn hóa), formErrors %>
+<% const fe = (typeof formErrors !== 'undefined' && formErrors) ? formErrors : {}; const today = vnDateString(new Date()); %>
+<form class="search-form surface p-3 p-lg-4" action="/search" method="get" id="searchForm" novalidate>
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-lg">
+      <label class="form-label" for="fromInput">Điểm đi</label>
+      <div class="autocomplete" data-autocomplete>
+        <div class="input-icon <%= fe.from ? 'is-invalid' : '' %>">
+          <%- icon('map-pin', 'text-action', 20) %>
+          <input type="text" class="form-control" id="fromInput" name="from" value="<%= p.from %>" placeholder="Nhập tỉnh/thành hoặc bến xe" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="fromList" aria-autocomplete="list" aria-describedby="fromErr" required>
+          <button type="button" class="input-clear" data-clear aria-label="Xóa điểm đi" hidden><%- icon('x', '', 18) %></button>
+        </div>
+        <input type="hidden" name="from_ref" value="<%= p.from_ref %>">
+        <ul class="autocomplete-list" id="fromList" role="listbox" hidden></ul>
+        <div class="field-error" id="fromErr"><%= fe.from || '' %></div>
+      </div>
+    </div>
+    <div class="col-12 col-lg">
+      <label class="form-label" for="toInput">Điểm đến</label>
+      <div class="autocomplete" data-autocomplete>
+        <div class="input-icon <%= fe.to ? 'is-invalid' : '' %>">
+          <%- icon('map-pin', 'text-action', 20) %>
+          <input type="text" class="form-control" id="toInput" name="to" value="<%= p.to %>" placeholder="Nhập tỉnh/thành hoặc bến xe" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="toList" aria-autocomplete="list" aria-describedby="toErr" required>
+          <button type="button" class="input-clear" data-clear aria-label="Xóa điểm đến" hidden><%- icon('x', '', 18) %></button>
+        </div>
+        <input type="hidden" name="to_ref" value="<%= p.to_ref %>">
+        <ul class="autocomplete-list" id="toList" role="listbox" hidden></ul>
+        <div class="field-error" id="toErr"><%= fe.to || '' %></div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label class="form-label" for="dateInput">Ngày khởi hành</label>
+      <div class="input-icon">
+        <%- icon('calendar-days', 'text-action', 20) %>
+        <input type="date" class="form-control" id="dateInput" name="date" value="<%= p.date %>" min="<%= today %>" required>
+      </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-auto">
+      <button type="submit" class="btn btn-primary w-100 search-btn" id="searchBtn"><span>Tìm chuyến</span> <%- icon('search', '', 18) %></button>
+    </div>
+  </div>
+  <input type="hidden" name="passengers" value="<%= p.passengers %>">
+  <% if (Object.keys(fe).length) { %><div class="small text-muted-2 mt-2">Chọn địa điểm hợp lệ để tiếp tục.</div><% } %>
+</form>

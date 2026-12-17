@@ -1,0 +1,43 @@
+<div class="d-flex flex-wrap gap-2 align-items-end mb-3">
+  <div><label class="form-label small mb-0" for="from">Từ ngày</label><input type="date" id="from" class="form-control"></div>
+  <div><label class="form-label small mb-0" for="to">Đến ngày</label><input type="date" id="to" class="form-control"></div>
+  <button class="btn btn-primary" id="apply" type="button">Xem báo cáo</button>
+  <div class="btn-group" role="group" aria-label="Chọn nhanh"><button type="button" class="btn btn-outline-secondary" data-days="7">7 ngày</button><button type="button" class="btn btn-outline-secondary" data-days="30">30 ngày</button><button type="button" class="btn btn-outline-secondary" data-days="90">90 ngày</button></div>
+  <span id="status" class="small text-muted-2" role="status"></span>
+</div>
+<div id="err" class="alert alert-danger d-none" role="alert"></div>
+<div class="row g-3 mb-4" id="summary"></div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card p-3 h-100"><h2 class="h6">Doanh thu theo ngày</h2><div id="byDay" class="small"></div></div></div>
+  <div class="col-lg-5"><div class="card p-3 h-100"><h2 class="h6">Vé theo trạng thái</h2><div id="byStatus" class="small"></div></div></div>
+  <div class="col-12"><div class="card p-3"><h2 class="h6">Doanh thu theo tuyến</h2><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Tuyến</th><th class="text-end">Đơn</th><th class="text-end">Vé</th><th class="text-end">Doanh thu</th></tr></thead><tbody id="byRoute"></tbody></table></div></div></div>
+  <div class="col-12"><div class="card p-3"><h2 class="h6">Tỷ lệ lấp đầy (20 chuyến bán nhiều nhất)</h2><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Chuyến</th><th>Tuyến</th><th>Khởi hành</th><th>Ghế bán / tổng</th><th style="width:25%">Lấp đầy</th></tr></thead><tbody id="occupancy"></tbody></table></div></div></div>
+</div>
+<script>
+const vnd=n=>Number(n||0).toLocaleString('vi-VN')+' đ',esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const stVi={valid:'Còn hiệu lực',checked_in:'Đã soát vé',cancelled:'Đã hủy',expired:'Hết hạn',used:'Đã dùng'};
+const bar=(label,val,max,txt)=>`<div class="d-flex align-items-center gap-2 mb-1"><span style="width:90px">${esc(label)}</span><div class="flex-grow-1 bg-light rounded"><div class="rounded" style="height:14px;background:var(--bs-primary,#0d6efd);width:${max?Math.max(2,val/max*100):0}%"></div></div><span style="min-width:110px;text-align:right">${txt}</span></div>`;
+async function j(u){const r=await fetch(u,{credentials:'same-origin'});let b={};try{b=await r.json();}catch(e){}if(!r.ok||b.success===false)throw new Error(b.message||('Lỗi '+r.status+' khi tải '+u));return b.data||{};}
+const iso=d=>d.toISOString().slice(0,10);
+async function load(){
+ const err=document.getElementById('err'),st=document.getElementById('status'),btn=document.getElementById('apply');err.classList.add('d-none');
+ const f=document.getElementById('from').value,t=document.getElementById('to').value;
+ if(f&&t&&f>t){err.textContent='Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.';err.classList.remove('d-none');return;}
+ const q='?'+new URLSearchParams(Object.assign({},f?{from:f}:{},t?{to:t}:{})).toString();
+ btn.disabled=true;st.textContent='Đang tải…';
+ try{
+ const [s,d,r,tk,o]=await Promise.all([j('/api/v1/admin/reports/summary'),j('/api/v1/admin/reports/revenue'+q),j('/api/v1/admin/reports/revenue-by-route'+q),j('/api/v1/admin/reports/tickets'),j('/api/v1/admin/reports/occupancy')]);
+ document.getElementById('summary').innerHTML=Object.entries({'Chuyến sắp chạy':s.upcoming_trips,'Đơn đã xác nhận':s.confirmed_bookings,'Doanh thu':vnd(s.revenue),'Vé chưa soát':s.valid_tickets,'Đã check-in':s.checked_in_tickets}).map(([k,v])=>`<div class="col-6 col-lg"><div class="card p-3 h-100"><div class="text-secondary small">${k}</div><strong class="fs-5">${v??0}</strong></div></div>`).join('');
+ const di=d.items||[],mx=Math.max(0,...di.map(x=>+x.revenue));
+ document.getElementById('byDay').innerHTML=di.map(x=>bar(new Date(x.day).toLocaleDateString('vi-VN'),+x.revenue,mx,vnd(x.revenue))).join('')||'<span class="text-secondary">Chưa có doanh thu trong kỳ.</span>';
+ const ti=tk.items||[],tm=Math.max(0,...ti.map(x=>x.count));
+ document.getElementById('byStatus').innerHTML=ti.map(x=>bar(stVi[x.status]||x.status,x.count,tm,x.count)).join('')||'<span class="text-secondary">Chưa có vé.</span>';
+ document.getElementById('byRoute').innerHTML=(r.items||[]).map(x=>`<tr><td>${esc(x.route_name)}</td><td class="text-end">${x.bookings}</td><td class="text-end">${x.tickets}</td><td class="text-end">${vnd(x.revenue)}</td></tr>`).join('')||'<tr><td colspan="4" class="text-secondary">Chưa có dữ liệu.</td></tr>';
+ document.getElementById('occupancy').innerHTML=(o.items||[]).map(x=>{const p=+x.occupancy_percent||0;return `<tr><td>${esc(x.trip_code||x.id)}</td><td>${esc(x.route_name)}</td><td>${new Date(x.departure_at).toLocaleString('vi-VN')}</td><td>${x.booked_seats}/${x.total_seats}</td><td><div class="progress" role="progressbar" aria-valuenow="${p}"><div class="progress-bar" style="width:${p}%">${p}%</div></div></td></tr>`}).join('');
+ st.textContent='Cập nhật '+new Date().toLocaleTimeString('vi-VN');
+ }catch(e){err.textContent=e.message;err.classList.remove('d-none');st.textContent='';}finally{btn.disabled=false;}
+}
+document.getElementById('apply').onclick=load;
+document.querySelectorAll('[data-days]').forEach(b=>b.onclick=()=>{const t=new Date(),f=new Date(Date.now()-(+b.dataset.days-1)*864e5);document.getElementById('from').value=iso(f);document.getElementById('to').value=iso(t);load();});
+load();
+</script>

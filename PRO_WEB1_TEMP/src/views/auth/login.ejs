@@ -1,0 +1,16 @@
+<div class="card p-4">
+  <h1 class="h4 mb-3">Đăng nhập</h1>
+  <% if (locals.query && query.verified) { %><div class="alert alert-success" role="status">Xác thực email thành công. Bạn có thể đăng nhập.</div><% } %>
+  <% if (locals.query && query.verify_error) { %><div class="alert alert-warning" role="alert">Đường dẫn xác thực không hợp lệ hoặc đã hết hạn. Hãy đăng ký lại hoặc dùng "Quên mật khẩu".</div><% } %>
+<<<<<<< HEAD
+=======
+  <div id="prefill-note" class="alert alert-info d-none small" role="status">Đã điền sẵn email và mật khẩu bạn vừa đăng ký. Bấm <strong>Đăng nhập</strong> để tiếp tục.</div>
+  <div id="already-note" class="alert alert-warning d-none small" role="status">Trình duyệt này đang đăng nhập bằng <strong data-who></strong>. Đăng nhập tài khoản khác sẽ thay thế phiên đó ở <em>mọi tab</em>. Muốn dùng 2 tài khoản cùng lúc, hãy mở cửa sổ ẩn danh hoặc trình duyệt khác.</div>
+>>>>>>> 440519b (Cap nhat source code moi)
+  <div id="login-error" class="alert alert-danger d-none" role="alert"></div>
+  <div class="mb-3"><label class="form-label" for="email">Email</label><input class="form-control" id="email" type="email" autocomplete="username"></div>
+  <div class="mb-3"><label class="form-label" for="password">Mật khẩu</label><input class="form-control" id="password" type="password" autocomplete="current-password"></div>
+  <button id="login-btn" class="btn btn-primary w-100" type="button">Đăng nhập</button>
+</div>
+<div class="mt-3 d-flex justify-content-between"><a href="/register">Tạo tài khoản</a><a href="/forgot-password">Quên mật khẩu?</a></div>
+<script src="/js/login.js" defer></script>

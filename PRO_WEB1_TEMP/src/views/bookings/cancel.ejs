@@ -1,0 +1,47 @@
+<% const tr = bk.trip; %>
+<link rel="stylesheet" href="/css/bookings.css">
+<div class="container bk-page">
+  <nav aria-label="Đường dẫn" class="crumbs"><a href="/">Trang chủ</a><span>/</span><a href="/bookings/<%= bk.booking_code %>">Đặt chỗ <%= bk.booking_code %></a><span>/</span><span>Hủy vé</span></nav>
+  <h1 class="bk-h1">Xác nhận hủy vé</h1>
+  <p class="text-muted-2">Kiểm tra số tiền hoàn và chính sách trước khi tiếp tục.</p>
+  <div class="bk-warn" role="alert"><strong>Bạn sắp hủy toàn bộ <%= bk.items.length %> vé trong đặt chỗ <%= bk.booking_code %></strong><span>Thao tác này không thể khôi phục. Ghế <%= bk.seat_numbers.join(', ') %> sẽ được mở bán lại sau khi hủy.</span></div>
+  <div class="row g-4 mt-0">
+    <div class="col-12 col-lg-7">
+      <section class="surface card-pad mb-4">
+        <h2 class="bk-route-h"><%= tr.route_name.replace(' - ', ' → ') %></h2>
+        <dl class="bk-rows mb-0">
+          <dt>Khởi hành</dt><dd><%= fmtTime(tr.departure_at) %> · <%= fmtDate(tr.departure_at) %></dd>
+          <dt>Ghế</dt><dd><%= bk.seat_numbers.join(', ') %> · <%= bk.items.length %> hành khách</dd>
+          <dt>Người liên hệ</dt><dd><%= bk.contact_name %></dd>
+          <dt>Thời điểm yêu cầu</dt><dd><%= fmtTime(pv.requested_at) %> · <%= fmtDate(pv.requested_at) %></dd>
+        </dl>
+      </section>
+      <section class="surface card-pad">
+        <h2 class="h5">Chính sách hủy & hoàn tiền</h2>
+        <table class="table bk-table mt-3 mb-2"><thead><tr><th>Thời gian trước khởi hành</th><th class="text-end">Tỷ lệ hoàn</th></tr></thead><tbody>
+          <% const rs = [...pv.rules].sort((a, b) => b.min_hours_before_departure - a.min_hours_before_departure); rs.forEach(function (r, i) { const next = rs[i - 1]; %>
+          <tr class="<%= pv.paid && pv.percent === r.refund_percent && pv.hours_before >= r.min_hours_before_departure && (!next || pv.hours_before < next.min_hours_before_departure) ? 'table-active' : '' %>"><td><%= !next ? 'Từ ' + r.min_hours_before_departure + ' giờ trở lên' : r.min_hours_before_departure > 0 ? 'Từ ' + r.min_hours_before_departure + ' đến dưới ' + next.min_hours_before_departure + ' giờ' : 'Dưới ' + next.min_hours_before_departure + ' giờ' %></td><td class="text-end"><%= r.refund_percent %>%</td></tr>
+          <% }); %>
+        </tbody></table>
+        <p class="small text-muted-2 mb-0">Không hủy sau khi xe xuất bến hoặc vé đã check-in. Mức áp dụng thực tế lấy từ chính sách của chuyến.</p>
+      </section>
+    </div>
+    <div class="col-12 col-lg-5"><section class="surface card-pad bk-sticky">
+      <h2 class="h5">Số tiền hoàn dự kiến</h2>
+      <div class="bk-refund"><%= fmtMoney(pv.refund) %></div>
+      <dl class="sp-dl">
+        <dt>Đã thanh toán</dt><dd><%= fmtMoney(pv.paid) %></dd>
+        <dt>Tỷ lệ áp dụng</dt><dd><%= pv.paid ? pv.percent + '%' : '—' %></dd>
+        <dt>Phí hủy</dt><dd><%= fmtMoney(pv.fee) %></dd>
+      </dl><hr>
+      <h3 class="h6">Hoàn tiền giả lập</h3>
+      <p class="text-muted-2 small">Không phát sinh giao dịch thật. Trạng thái thanh toán chuyển sang Đã hoàn tiền sau khi xử lý thành công.<% if (!pv.paid) { %> Đơn chưa thanh toán nên không có khoản hoàn.<% } %></p>
+      <a class="btn btn-outline-secondary w-100 mb-2" href="/bookings/<%= bk.booking_code %>">Giữ lại vé của tôi</a>
+      <form method="post" action="/bookings/<%= bk.booking_code %>/cancel">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-danger w-100">Xác nhận hủy <%= bk.items.length %> vé</button>
+      </form>
+      <p class="small text-muted-2 mt-2 mb-0">Hệ thống kiểm tra lại điều kiện và số tiền hoàn trước khi hủy.</p>
+    </section></div>
+  </div>
+</div>

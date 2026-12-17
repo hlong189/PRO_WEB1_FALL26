@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <%- include('../partials/head') %>
+  <%- style %>
+</head>
+<body>
+  <%- include('../partials/header') %>
+  <main id="main" class="<%= locals.fullWidth ? '' : 'container py-4' %>">
+    <% if (!locals.fullWidth) { %><%- include('../partials/flash') %><% } %>
+    <%- body %>
+  </main>
+  <%- include('../partials/footer') %>
+  <% if (locals.hasChatWidget !== false) { %>
+  <%- include('../partials/chat-widget') %>
+  <script src="/js/chat-widget.js" defer></script>
+  <% } %>
+  <%- include('../partials/scripts') %>
+  <%- script %>
+</body>
+</html>

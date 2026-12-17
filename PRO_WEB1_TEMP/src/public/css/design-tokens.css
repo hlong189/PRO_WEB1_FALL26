@@ -1,0 +1,19 @@
+:root{
+  --color-primary:#12305A;--color-primary-600:#1D4E89;--color-action:#2563EB;--color-action-hover:#1D4ED8;--color-accent:#EA580C;
+  --color-bg:#F5F7FA;--color-surface:#fff;--color-border:#DDE3EC;--color-text:#1B2433;--color-muted:#5B6678;
+  --color-success:#15803D;--color-success-bg:#DCFCE7;--color-warning:#B45309;--color-warning-bg:#FEF3C7;
+  --color-danger:#B91C1C;--color-danger-bg:#FEE2E2;--color-info:#1D4ED8;--color-info-bg:#DBEAFE;--color-neutral:#475569;--color-neutral-bg:#E2E8F0;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;--space-6:24px;--space-8:32px;
+  --radius-sm:8px;--radius-md:12px;--radius-lg:16px;
+  --shadow-sm:0 1px 2px rgba(18,48,90,.08);--shadow-md:0 4px 14px rgba(18,48,90,.10);
+  --font-sans:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+/* Bí danh cho tên token cũ của các module khác */
+:root{
+  --color-primary-900:#12305A;--color-primary-700:#1D4E89;--color-primary-100:#DBEAFE;--color-primary-50:#EFF6FF;
+  --color-accent-600:#EA580C;--color-accent-100:#FFEDD5;
+  --color-background:var(--color-bg);--color-surface-muted:#F1F5F9;
+  --color-text-primary:var(--color-text);--color-text-secondary:#475569;--color-text-muted:var(--color-muted);
+  --font-family-base:var(--font-sans);--radius-xl:20px;--radius-full:999px;--shadow-lg:0 12px 28px rgba(18,48,90,.14);
+  --font-size-xs:12px;--font-size-sm:14px;--font-size-base:16px;--font-size-lg:18px;--space-10:40px;--space-12:48px;
+}

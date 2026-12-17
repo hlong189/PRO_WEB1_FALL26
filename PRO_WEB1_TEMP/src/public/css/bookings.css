@@ -1,0 +1,65 @@
+/* ===== Module bookings (TV4) ===== */
+.bk-page{padding-bottom:48px}
+.bk-h1{font-size:2rem;font-weight:700;color:var(--color-primary);margin:8px 0 6px}
+.crumbs{display:flex;gap:8px;font-size:.82rem;color:var(--color-muted);padding:20px 0 14px}.crumbs a{color:var(--color-muted);text-decoration:none}.crumbs a:hover{color:var(--color-action)}
+.bk-steps{list-style:none;margin:0 0 20px;padding:14px 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#fff;border-radius:12px;font-size:.92rem;color:var(--color-muted)}
+.bk-steps .n{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;background:#E2E8F0;font-size:.78rem;margin-right:4px}
+.bk-steps .current{color:var(--color-action);font-weight:700}.bk-steps .current .n{background:var(--color-action);color:#fff}
+.bk-steps .done .n{background:var(--color-success);color:#fff}
+@media(max-width:575.98px){.bk-steps{font-size:.72rem;padding:10px}.bk-steps li{display:flex;flex-direction:column;align-items:center;text-align:center}}
+/* Sơ đồ ghế */
+.seatpicker{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+@media(max-width:991.98px){.seatpicker{grid-template-columns:1fr}}
+.sp-live{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--color-success)}.sp-dot{width:8px;height:8px;border-radius:50%;background:currentColor}.sp-live-bad{color:var(--color-danger)}
+.sp-legend{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:.85rem;color:var(--color-muted);padding-bottom:14px;border-bottom:1px solid var(--color-border);margin-bottom:16px}
+.sp-legend li{display:flex;align-items:center;gap:8px}
+.seat-sample{width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #CBD5E1;background:#fff}
+.sp-alert{background:var(--color-warning-bg);color:var(--color-warning);padding:10px 14px;border-radius:10px;margin-bottom:12px;font-weight:500}
+.sp-state{text-align:center;padding:40px 12px}
+.sp-floors{display:grid;grid-template-columns:1fr;gap:16px}.sp-floors.two-floors{grid-template-columns:1fr 1fr}
+@media(max-width:575.98px){.sp-floors.two-floors{grid-template-columns:1fr}}
+.sp-floor{background:#F5F7FA;border-radius:12px;padding:16px}.sp-floor h4{font-size:1rem;font-weight:700;margin:0}.sp-floor-sub{font-size:.78rem;color:var(--color-muted);margin-bottom:14px}
+.sp-grid{display:grid;gap:12px;justify-items:center}
+.seat{width:100%;max-width:58px;min-height:54px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;color:var(--color-text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:.72rem;font-weight:600;padding:2px;cursor:pointer;transition:transform .1s}
+.seat:hover:not(:disabled){border-color:var(--color-action);transform:translateY(-1px)}
+.seat:focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
+.seat-ic{line-height:0;font-weight:400}
+.seat-selected{background:var(--color-action);border-color:var(--color-action);color:#fff}
+.seat-held{background:#FEF3C7;border-color:#F59E0B;color:var(--color-warning);cursor:not-allowed}
+.seat-booked{background:#E2E8F0;border-color:#E2E8F0;color:#475569;cursor:not-allowed}
+.seat-unavailable{background:#F1F4F9;border-color:#E2E8F0;color:#64748B;cursor:not-allowed}
+.seat-sample.seat-selected{color:#fff}.seat-sample.seat-held{color:var(--color-warning)}
+.sp-note{margin-top:18px;background:#EEF4FF;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.sp-route{font-weight:700;font-size:1.15rem;color:var(--color-primary);display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.sp-dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;font-size:.9rem}.sp-dl dt{font-weight:400;color:var(--color-muted)}.sp-dl dd{margin:0;text-align:right;font-weight:600}
+.sp-total{font-size:1.3rem;color:var(--color-primary)}
+.seatpicker-sum .btn.disabled{background:#E2E8F0;border-color:#E2E8F0;color:#64748B;opacity:1}
+.bk-sticky{position:sticky;top:16px}
+/* Form */
+.bk-callout{background:#EEF4FF;border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;flex-direction:column;gap:2px}
+.pax{border:0;padding:0;margin:0 0 20px}.pax:last-child{margin-bottom:0}.pax-title{float:none;font-size:.95rem;font-weight:700;color:var(--color-action);margin-bottom:8px}
+/* Đếm ngược */
+.bk-timer{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;background:#FEF3C7;color:var(--color-warning);border-radius:12px;padding:18px 22px;margin:0 0 20px}
+.bk-timer-val{font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums}.bk-timer-low{background:#FEE2E2;color:var(--color-danger)}
+.bk-method{display:flex;gap:14px;align-items:center;border:1px solid var(--color-action);background:#EEF4FF;border-radius:10px;padding:16px}
+.bk-seg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bk-code{font-size:1.6rem;font-weight:800;color:var(--color-primary);letter-spacing:.04em;margin:10px 0}.bk-code-lg{font-size:2.4rem;margin:2px 0 8px}
+/* Kết quả */
+.bk-hero{border-radius:14px;padding:32px 20px;text-align:center;margin-bottom:24px}.bk-hero h1{font-size:1.9rem;font-weight:700;color:var(--color-primary);margin:10px 0 6px}
+.bk-hero-success{background:#DCFCE7;color:var(--color-success)}.bk-hero-success p{color:var(--color-text);margin:0}
+.bk-banner{background:#EEF4FF;border-radius:14px;padding:26px 28px}.bk-banner h1{font-size:1.8rem;font-weight:700;color:var(--color-primary);margin:0 0 6px}
+.bk-warn{background:#FEF3C7;color:var(--color-warning);border-radius:12px;padding:16px 20px;display:flex;flex-direction:column;gap:2px;margin-bottom:20px}
+.bk-route-h{font-size:1.3rem;font-weight:700;color:var(--color-primary)}
+.bk-rows{display:grid;grid-template-columns:auto 1fr;gap:12px 16px;margin:12px 0 18px}.bk-rows dt{font-weight:400;color:var(--color-muted)}.bk-rows dd{margin:0;text-align:right;font-weight:600}
+.bk-todo{padding-left:1.1rem}.bk-todo li{margin-bottom:14px}
+.bk-times{display:grid;grid-template-columns:1fr 1fr;gap:16px;background:#EEF4FF;border-radius:10px;padding:18px 20px}.bk-times .t{font-size:2rem;font-weight:700;color:var(--color-primary);line-height:1.1}
+.bk-pax-list li{display:flex;gap:14px;align-items:center;padding:8px 0}
+.seat-tag{background:#EEF4FF;color:var(--color-action);font-weight:700;border-radius:8px;padding:12px 10px;min-width:52px;text-align:center}
+.bk-refund{font-size:2.2rem;font-weight:700;color:var(--color-success);margin:8px 0 12px}
+.bk-table thead{background:#F1F4F9}.bk-table th,.bk-table td{padding:.7rem .9rem}
+.bk-list-item{display:flex;justify-content:space-between;gap:16px;text-decoration:none;color:inherit;transition:box-shadow .15s}.bk-list-item:hover{box-shadow:var(--shadow-md)}
+.bk-list-item .bk-code{font-size:1.1rem;margin:0 0 4px}
+/* Thẻ trạng thái */
+.bk-state{display:flex;gap:14px;border-radius:12px;padding:20px;margin-bottom:20px;background:#fff;border:1px solid var(--color-border)}
+.bk-state-warning .bk-state-ic{color:var(--color-warning)}.bk-state-danger .bk-state-ic{color:var(--color-danger)}.bk-state-info .bk-state-ic{color:var(--color-action)}.bk-state-neutral .bk-state-ic{color:var(--color-muted)}
+.card-pad{padding:24px}.status-badge.mt-3{margin-top:1rem}

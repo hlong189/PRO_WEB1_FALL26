@@ -18,10 +18,6 @@ document.getElementById('q').oninput=render;document.getElementById('role').onch
 document.getElementById('rows').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;
  if(b.dataset.st==='locked'&&!confirm('Khóa tài khoản này?'))return;
  const r=await fetch('/api/v1/admin/users/'+b.dataset.id+'/status',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:b.dataset.st})});
-<<<<<<< HEAD
- const j=await r.json();if(!j.success)alert(j.message);load();};
-=======
  const j=await r.json();if(!j.success)toast(j.message||'Thao tác thất bại','danger');else toast(b.dataset.st==='locked'?'Đã khóa tài khoản':'Đã mở khóa tài khoản');load();};
->>>>>>> 440519b (Cap nhat source code moi)
 load();
 </script>

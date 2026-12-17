@@ -1,0 +1,31 @@
+<div class="card-ds p-4 mb-4">
+  <h2 class="h6 fw-semibold mb-3">Thêm câu hỏi thường gặp (FAQ)</h2>
+  <form id="form-faq" class="row g-3">
+    <div class="col-md-4"><label class="form-label">Danh mục</label><input type="text" name="category" class="form-control" value="Đặt vé"></div>
+    <div class="col-md-8"><label class="form-label">Câu hỏi *</label><input type="text" name="question" class="form-control" required></div>
+    <div class="col-12"><label class="form-label">Câu trả lời *</label><textarea name="answer" class="form-control" style="height:90px" required></textarea></div>
+    <div class="col-12 text-end"><button class="btn btn-primary">Lưu FAQ</button></div>
+  </form>
+</div>
+<div class="card-ds overflow-hidden">
+  <table class="table mb-0">
+    <thead><tr><th>Danh mục</th><th>Câu hỏi</th><th>Câu trả lời</th><th class="text-end">Thao tác</th></tr></thead>
+    <tbody>
+      <% faqs.forEach(f => { %>
+        <tr>
+          <td><span class="badge rounded-pill badge-ds-info"><%= f.category %></span></td>
+          <td class="fw-semibold"><%= f.question %></td>
+          <td class="text-secondary"><%= f.answer %></td>
+          <td class="text-end"><button onclick="confirmDelete('/api/v1/admin/faqs/<%= f.id %>')" class="btn btn-outline-danger btn-sm">Xóa</button></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<script>
+  document.getElementById('form-faq').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try { await apiRequest('/api/v1/admin/faqs', 'POST', Object.fromEntries(new FormData(e.target))); window.location.reload(); }
+    catch (err) { showAlert(err.message); }
+  });
+</script>

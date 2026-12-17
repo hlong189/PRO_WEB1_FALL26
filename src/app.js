@@ -31,10 +31,7 @@ function createApp() {
   app.set('layout extractStyles', true);
   app.locals.fmt = { dateTime: formatDateTimeVN, money: formatVND };
   app.locals.badge = badge;
-<<<<<<< HEAD
-=======
   app.locals.PROVINCES = require('./utils/provinces').PROVINCES;
->>>>>>> 440519b (Cap nhat source code moi)
   app.locals.hasChatWidget = true;
   app.use(helmet({ contentSecurityPolicy: false }));
   if (!config.isTest) app.use(morgan('dev'));

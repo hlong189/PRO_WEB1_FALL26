@@ -1,0 +1,37 @@
+<a class="skip-link" href="#main">Bỏ qua tới nội dung chính</a>
+<header class="site-header">
+  <nav class="navbar navbar-expand-lg" aria-label="Điều hướng chính">
+    <div class="container">
+      <a class="brand" href="/" aria-label="BusTicket – Trang chủ">
+        <span class="brand-mark"><%- icon('bus-front', '', 22) %></span>
+        <span class="brand-text"><span class="brand-name"><%= config.appName %></span><span class="brand-tag">Đặt vé xe, đi muôn nơi</span></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu"><%- icon('menu', '', 22) %></button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav mx-lg-auto mb-2 mb-lg-0 gap-lg-4">
+          <li class="nav-item"><a class="nav-link <%= navActive === 'search' || navActive === 'home' ? 'active' : '' %>" href="/search">Tìm chuyến xe</a></li>
+          <li class="nav-item"><a class="nav-link <%= navActive === 'lookup' ? 'active' : '' %>" href="/bookings/lookup">Tra cứu vé</a></li>
+          <li class="nav-item"><a class="nav-link <%= navActive === 'news' ? 'active' : '' %>" href="/news">Tin tức</a></li>
+          <li class="nav-item"><a class="nav-link <%= navActive === 'faq' ? 'active' : '' %>" href="/faqs">Hỗ trợ</a></li>
+        </ul>
+        <ul class="navbar-nav align-items-lg-center gap-lg-2">
+          <% if (user) { %>
+            <% if (user.role === 'admin') { %><li class="nav-item"><a class="nav-link" href="/admin">Quản trị</a></li><% } %>
+            <% if (user.role === 'staff') { %><li class="nav-item"><a class="nav-link" href="/staff/trips">Nhân viên</a></li><% } %>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle d-flex align-items-center gap-1" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><%- icon('circle-user-round', '', 20) %> <%= user.full_name %></a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="/account/bookings">Vé của tôi</a></li>
+                <li><a class="dropdown-item" href="/account/profile">Hồ sơ cá nhân</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="dropdown-item" type="submit">Đăng xuất</button></form></li>
+              </ul>
+            </li>
+          <% } else { %>
+            <li class="nav-item"><a class="btn btn-outline-secondary btn-login" href="/login">Đăng nhập</a></li>
+          <% } %>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>

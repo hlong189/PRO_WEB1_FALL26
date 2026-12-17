@@ -1,0 +1,50 @@
+<%# Sơ đồ chọn ghế (TV4). Biến: trip, stops. JS: /js/bookings/seat-picker.js %>
+<link rel="stylesheet" href="/css/bookings.css">
+<% const rp = trip.route_name.split(' - '); const from = rp[0], to = rp.slice(1).join(' - '); %>
+<div class="seatpicker" id="seatPicker" data-trip-id="<%= trip.id %>" data-api="/api/v1/trips/<%= trip.id %>/seats" data-hold-api="/api/v1/trips/<%= trip.id %>/seats/hold" data-release-api="/api/v1/seats/release" data-csrf="<%= csrfToken %>" data-max="<%= config.seatMaxPerBooking %>" data-price="<%= trip.base_price %>" data-checkout="/checkout" data-hold="<%= config.seatHoldMinutes %>">
+  <div class="seatpicker-map surface card-pad">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+      <div>
+        <h3 class="h4 mb-1"><%= busLabel(trip.bus_type, trip.seat_count) %></h3>
+      <p class="text-muted-2 mb-0">Chọn tối đa <%= config.seatMaxPerBooking %> ghế. Ghế được giữ trong <%= config.seatHoldMinutes %> phút sau khi chọn.</p>
+      </div>
+      <span class="sp-live" id="spLive" role="status" aria-live="polite"><span class="sp-dot" aria-hidden="true"></span><span id="spLiveText">Đang tải sơ đồ ghế…</span></span>
+    </div>
+    <ul class="sp-legend list-unstyled" aria-label="Chú thích trạng thái ghế">
+      <li><span class="seat-sample seat-available"></span>Còn trống</li>
+      <li><span class="seat-sample seat-selected"><%- icon('check', '', 12) %></span>Bạn đang chọn</li>
+      <li><span class="seat-sample seat-held"><%- icon('clock', '', 12) %></span>Đang được giữ</li>
+      <li><span class="seat-sample seat-booked"><%- icon('x', '', 12) %></span>Đã đặt</li>
+      <li><span class="seat-sample seat-unavailable"><%- icon('lock', '', 12) %></span>Không bán</li>
+    </ul>
+    <div id="spAlert" class="sp-alert" role="alert" hidden></div>
+    <div id="spLoading" class="sp-state" aria-live="polite"><span class="spinner-border text-primary" aria-hidden="true"></span><h4 class="h5 mt-3">Đang tải sơ đồ ghế</h4><p class="text-muted-2 mb-0">Vui lòng chờ trong khi cập nhật trạng thái ghế mới nhất.</p></div>
+    <div id="spError" class="sp-state" hidden><%- icon('triangle-alert', 'text-warning', 40) %><h4 class="h5 mt-3">Không thể tải dữ liệu</h4><p class="text-muted-2">Kết nối bị gián đoạn. Kiểm tra mạng rồi thử lại.</p><button type="button" class="btn btn-outline-primary" id="spRetry">Tải lại sơ đồ ghế</button></div>
+    <div id="spFloors" class="sp-floors" hidden></div>
+    <div class="sp-note"><strong id="spHoldState">Ghế chưa được giữ</strong><span id="spHoldHelp">Chọn ghế để giữ tạm thời trong <%= config.seatHoldMinutes %> phút.</span></div>
+  </div>
+
+  <aside class="seatpicker-sum surface card-pad" aria-label="Tóm tắt chuyến đi">
+    <h3 class="h5">Chuyến đi của bạn</h3>
+    <div class="sp-route"><%= from %> <%- icon('arrow-right', '', 18) %> <%= to %></div>
+    <div class="text-muted-2 mb-3"><%= weekdayName(trip.departure_at) %>, <%= fmtDate(trip.departure_at) %></div>
+    <dl class="sp-dl">
+      <dt>Khởi hành</dt><dd><%= fmtTime(trip.departure_at) %> · <%= trip.origin_name %></dd>
+      <dt>Đến nơi</dt><dd><%= fmtTime(trip.arrival_at) %> · <%= trip.destination_name %></dd>
+      <dt>Nhà xe</dt><dd><%= trip.operator || trip.bus_name || '—' %></dd>
+      <dt>Loại xe</dt><dd><%= busLabel(trip.bus_type, trip.seat_count) %></dd>
+    </dl>
+    <hr>
+    <dl class="sp-dl">
+      <dt>Ghế đã chọn</dt><dd id="spSeats">—</dd>
+      <dt>Giá vé</dt><dd id="spUnit"><%= fmtMoney(trip.base_price) %></dd>
+      <dt>Phí dịch vụ</dt><dd>0 đ</dd>
+    </dl>
+    <hr>
+    <div class="d-flex justify-content-between align-items-baseline"><span class="text-muted-2">Tổng thanh toán</span><strong class="sp-total" id="spTotal">0 đ</strong></div>
+    <div class="small text-muted-2 mb-3">Giá đã bao gồm thuế và phí.</div>
+    <a class="btn btn-primary w-100 disabled" id="spNext" href="#" aria-disabled="true" tabindex="-1">Chưa chọn ghế · Chưa khả dụng</a>
+    <p class="small text-muted-2 mt-3 mb-0">Bạn có thể đặt vé không cần tài khoản.</p>
+  </aside>
+</div>
+<script src="/js/bookings/seat-picker.js"></script>

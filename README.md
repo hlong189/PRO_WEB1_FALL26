@@ -54,11 +54,6 @@ Nguyên nhân thường gặp là cookie `Secure` khi chạy qua HTTP. Cookie ch
 
 ## Email (xác thực tài khoản, quên mật khẩu, vé điện tử)
 - Docker: đã kèm **Mailpit**. Đăng ký tài khoản rồi mở http://localhost:8025 để xem thư xác thực và bấm đường dẫn trong thư.
-<<<<<<< HEAD
-- Gửi thư thật: tạo file `.env` cạnh `compose.yaml` với `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` (Gmail cần *App Password*, bật xác minh 2 bước), `BASE_URL` đúng địa chỉ truy cập để đường dẫn trong thư mở được.
-- Thư gửi lỗi được ghi ở bảng `email_logs` (cột `status`, `error_message`).
-=======
 - Gửi thư thật (Docker): tạo file `.env` cạnh `compose.yaml` với `DOCKER_SMTP_HOST`, `DOCKER_SMTP_PORT`, `DOCKER_SMTP_USER`, `DOCKER_SMTP_PASSWORD`, `DOCKER_MAIL_FROM` (Gmail cần *App Password*, bật xác minh 2 bước), `BASE_URL` đúng địa chỉ truy cập để đường dẫn trong thư mở được.
 - Thư gửi lỗi được ghi ở bảng `email_logs` (cột `status`, `error_message`).
 - Chẩn đoán: `docker compose logs web | findstr mail` sẽ cho biết `[mail] SMTP sẵn sàng` hoặc lý do không kết nối được. Khi đăng ký, nếu gửi thư lỗi, trang đăng ký hiển thị lý do.
->>>>>>> 440519b (Cap nhat source code moi)

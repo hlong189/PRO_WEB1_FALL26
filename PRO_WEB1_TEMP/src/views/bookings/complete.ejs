@@ -1,0 +1,40 @@
+<link rel="stylesheet" href="/css/bookings.css">
+<div class="container bk-page">
+  <nav aria-label="Đường dẫn" class="crumbs"><a href="/">Trang chủ</a><span>/</span><span>Đặt vé</span><span>/</span><span>Hoàn tất</span></nav>
+  <%- include('_stepper', { step: 4 }) %>
+  <div class="bk-hero bk-hero-success" role="status">
+    <%- icon('circle-check', '', 44) %>
+    <h1>Đặt vé thành công!</h1>
+    <p>Thanh toán đã được xác nhận. Chúc bạn có một chuyến đi thật thoải mái.</p>
+  </div>
+  <% const pu = bk.pickup, dep = pu && pu.scheduled_at ? pu.scheduled_at : bk.trip.departure_at; const meet = new Date(new Date(dep).getTime() - 30 * 60000); %>
+  <div class="row g-4">
+    <div class="col-12 col-lg-8"><section class="surface card-pad">
+      <div class="d-flex justify-content-between align-items-start"><h2 class="h5">Xác nhận đặt chỗ</h2><%- statusBadge('booking', bk.status) %></div>
+      <div class="text-muted-2 mt-3">Mã đặt chỗ</div><div class="bk-code bk-code-lg"><%= bk.booking_code %></div>
+      <p class="text-muted-2 small">Lưu mã này để tra cứu cùng email hoặc số điện thoại liên hệ.</p><hr>
+      <h3 class="bk-route-h"><%= bk.trip.route_name.replace(' - ', ' → ') %></h3>
+      <dl class="bk-rows">
+        <dt>Khởi hành</dt><dd><%= fmtTime(bk.trip.departure_at) %> · <%= fmtDate(bk.trip.departure_at) %></dd>
+        <dt>Điểm đón</dt><dd><%= bk.pickup ? bk.pickup.stop_name : '—' %></dd>
+        <dt>Điểm trả</dt><dd><%= bk.dropoff ? bk.dropoff.stop_name : '—' %></dd>
+        <dt>Ghế</dt><dd><% bk.items.forEach(function (i) { %><div><%= i.seat_number %> · <%= i.passenger_name %></div><% }); %></dd>
+        <dt>Tổng đã thanh toán</dt><dd><strong><%= fmtMoney(bk.total_amount) %></strong></dd>
+      </dl>
+      <div class="row g-2 mt-1">
+        <div class="col-sm-6"><a class="btn btn-primary w-100" href="/bookings/<%= bk.booking_code %>">Xem chi tiết đặt chỗ</a></div>
+        <div class="col-sm-6"><a class="btn btn-outline-secondary w-100" href="/search">Tìm chuyến khác</a></div>
+      </div>
+    </section></div>
+    <aside class="col-12 col-lg-4"><section class="surface card-pad">
+      <h2 class="h5">Trước khi lên xe</h2>
+      <ol class="bk-todo">
+        <li>Kiểm tra email xác nhận<br><span class="text-muted-2"><%= bk.contact_email %></span></li>
+        <li>Có mặt trước 30 phút<br><span class="text-muted-2">Tại <%= bk.pickup ? bk.pickup.stop_name : 'điểm đón' %>, lúc <%= fmtTime(meet) %>.</span></li>
+        <li>Chuẩn bị giấy tờ tùy thân<br><span class="text-muted-2">Và mã đặt chỗ khi làm thủ tục.</span></li>
+      </ol><hr>
+      <h3 class="h6">Cần hỗ trợ?</h3>
+      <p class="text-muted-2 small mb-0">Hotline <%= config.hotline %><br>Hỗ trợ thông tin chuyến đi và đặt vé.</p>
+    </section></aside>
+  </div>
+</div>

@@ -1,0 +1,82 @@
+<% const pay = bk.payment; const tr = bk.trip; const seatList = bk.seat_numbers.join(', ');
+   const payFailed = bk.status === 'cancelled' && bk.cancel_reason === 'Thanh toán thất bại';
+   const pu = bk.pickup; const dep = pu && pu.scheduled_at ? pu.scheduled_at : tr.departure_at; const meet = new Date(new Date(dep).getTime() - 30 * 60000);
+   const canCancel = !cancelBlock; const hasTickets = bk.items.some((i) => i.ticket_code); %>
+<link rel="stylesheet" href="/css/bookings.css">
+<div class="container bk-page">
+  <nav aria-label="Đường dẫn" class="crumbs"><a href="/">Trang chủ</a><span>/</span><a href="/bookings/lookup">Tra cứu</a><span>/</span><span><%= bk.booking_code %></span></nav>
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div><h1 class="bk-h1 mb-1">Chi tiết đặt chỗ</h1><p class="text-muted-2">Mã đặt chỗ <%= bk.booking_code %> · Đã xác minh thông tin liên hệ</p></div>
+    <%- statusBadge('booking', bk.status) %>
+  </div>
+
+  <% if (typeof flashBlock !== 'undefined' && flashBlock) { %><div class="alert alert-warning" role="alert"><%= flashBlock %></div><% } %>
+  <% if (bk.status === 'pending') { %>
+    <div class="bk-timer" id="bkTimer" data-expires="<%= new Date(bk.expires_at).toISOString() %>" data-now="<%= Date.now() %>" data-reload="/bookings/<%= bk.booking_code %>" role="timer">
+      <span class="d-flex align-items-center gap-2"><%- icon('clock', '', 22) %> <strong>Đang chờ thanh toán · thời gian giữ ghế còn lại</strong></span>
+      <span class="d-flex align-items-center gap-3"><span class="bk-timer-val" id="bkTimerVal">--:--</span><a class="btn btn-primary" href="/bookings/<%= bk.booking_code %>/pay">Thanh toán ngay</a></span>
+    </div>
+    <script src="/js/bookings/pay.js"></script>
+  <% } else if (bk.status === 'expired') { %>
+    <%- include('_state-card', { scTone: 'danger', scIcon: 'clock', scTitle: 'Hết thời gian giữ ghế', scText: 'Đặt chỗ đã hết hạn. Ghế ' + seatList + ' được giải phóng; chưa có thanh toán thành công.', scAction: { href: '/trips/' + bk.trip_id + '/seats', label: 'Chọn ghế và tạo đặt chỗ mới' } }) %>
+  <% } else if (payFailed) { %>
+    <%- include('_state-card', { scTone: 'danger', scIcon: 'triangle-alert', scTitle: 'Thanh toán thất bại', scText: 'Đơn đã hủy, ghế đã được giải phóng. Không có giao dịch thành công.', scAction: { href: '/trips/' + bk.trip_id + '/seats', label: 'Đặt vé lại' } }) %>
+  <% } else if (bk.status === 'cancelled') { %>
+    <%- include('_state-card', { scTone: 'info', scIcon: 'info', scTitle: 'Đặt chỗ đã được hủy', scText: (bk.cancel_reason || 'Đặt chỗ đã hủy') + (bk.refund_amount ? ' · Hoàn tiền ' + fmtMoney(bk.refund_amount) + '.' : '.'), scAction: { href: '/bookings/' + bk.booking_code + '/cancelled', label: 'Xem kết quả hủy' } }) %>
+  <% } %>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-8">
+      <section class="surface card-pad mb-4">
+        <h2 class="bk-route-h"><%= tr.route_name.replace(' - ', ' → ') %></h2>
+        <p class="text-muted-2 small"><%= tr.operator || tr.bus_name %> · <%= busLabel(tr.bus_type, tr.seat_count) %></p>
+        <div class="bk-times">
+          <div><div class="t"><%= fmtTime(tr.departure_at) %></div><div class="text-muted-2"><%= fmtDate(tr.departure_at) %></div><strong><%= bk.pickup ? bk.pickup.stop_name : tr.origin_name %></strong></div>
+          <div><div class="t"><%= fmtTime(tr.arrival_at) %></div><div class="text-muted-2"><%= fmtDate(tr.arrival_at) %> · <%= fmtDuration(tr.duration_minutes) %></div><strong><%= bk.dropoff ? bk.dropoff.stop_name : tr.destination_name %></strong></div>
+        </div>
+        <p class="text-muted-2 small mt-3 mb-0">Vui lòng có mặt tại điểm đón lúc <%= fmtTime(meet) %>.</p>
+      </section>
+      <section class="surface card-pad mb-4">
+        <h2 class="h5 mb-3">Hành khách & ghế đã đặt</h2>
+        <ul class="bk-pax-list list-unstyled mb-0">
+          <% bk.items.forEach(function (i) { %>
+          <li><span class="seat-tag"><%= i.seat_number %></span><div class="flex-grow-1"><strong><%= i.passenger_name %></strong><div class="text-muted-2 small"><%= i.passenger_phone || 'Không có SĐT' %></div></div><strong><%= fmtMoney(i.price) %></strong></li>
+          <% }); %>
+        </ul>
+      </section>
+      <section class="surface card-pad">
+        <h2 class="h5 mb-3">Thông tin liên hệ</h2>
+        <dl class="bk-rows mb-0"><dt>Họ tên</dt><dd><%= bk.contact_name %></dd><dt>Email</dt><dd><%= bk.contact_email %></dd><dt>Điện thoại</dt><dd><%= bk.contact_phone %></dd></dl>
+      </section>
+    </div>
+    <aside class="col-12 col-lg-4"><section class="surface card-pad">
+      <h2 class="h5 mb-3">Thông tin thanh toán</h2>
+      <% if (pay) { %>
+        <%- statusBadge('payment', pay.status) %>
+        <dl class="sp-dl mt-3">
+          <dt>Mã giao dịch</dt><dd><%= pay.transaction_code %></dd>
+          <dt>Phương thức</dt><dd><%= pay.transaction_code.startsWith('SIM-') ? 'Giả lập' : (PAYMENT_METHOD_LABELS[pay.payment_method] || pay.payment_method) %></dd>
+          <dt>Tiền vé</dt><dd><%= fmtMoney(bk.total_amount) %></dd>
+          <dt>Phí dịch vụ</dt><dd>0 đ</dd>
+        </dl><hr>
+        <% if (['success', 'refunded'].includes(pay.status)) { %>
+          <div class="d-flex justify-content-between"><span class="text-muted-2">Đã thanh toán</span><strong><%= fmtMoney(pay.amount) %></strong></div>
+          <% if (pay.status === 'refunded') { %><div class="d-flex justify-content-between mt-1"><span class="text-muted-2">Đã hoàn</span><strong><%= fmtMoney(pay.refunded_amount) %></strong></div><% } %>
+        <% } else { %><div class="text-muted-2 small">Giao dịch không thành công.</div><% } %>
+      <% } else { %>
+        <p class="text-muted-2 mb-1">Chưa có giao dịch thanh toán.</p><div class="d-flex justify-content-between"><span class="text-muted-2">Cần thanh toán</span><strong><%= fmtMoney(bk.total_amount) %></strong></div>
+      <% } %>
+      <% if (hasTickets && bk.status === 'confirmed') { %><hr><a class="btn btn-outline-primary w-100" href="/bookings/<%= bk.booking_code %>/tickets">Xem vé điện tử</a><% } %>
+      <% if (['pending', 'confirmed'].includes(bk.status)) { %><hr>
+        <h3 class="h6">Quản lý đặt chỗ</h3>
+        <% if (canCancel) { %>
+          <p class="text-muted-2 small">Hủy vé trước giờ khởi hành theo chính sách của chuyến.</p>
+          <a class="btn btn-outline-secondary w-100" href="/bookings/<%= bk.booking_code %>/cancel">Yêu cầu hủy vé</a>
+          <p class="small text-muted-2 mt-2 mb-0">Vé đã check-in hoặc chuyến đã xuất bến không thể hủy.</p>
+        <% } else { %>
+          <div class="bk-state bk-state-neutral mb-0"><div class="bk-state-ic"><%- icon('lock', '', 22) %></div><div><strong>Không thể hủy vé</strong><p class="small mb-2"><%= cancelBlock[1] %>. Liên hệ hỗ trợ để được hướng dẫn.</p><a class="btn btn-sm btn-outline-primary" href="/faq">Liên hệ hỗ trợ <%= config.hotline %></a></div></div>
+        <% } %>
+      <% } %>
+    </section></aside>
+  </div>
+</div>

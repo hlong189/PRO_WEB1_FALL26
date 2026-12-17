@@ -1,0 +1,71 @@
+<% const dayNames = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy']; %>
+<link rel="stylesheet" href="/css/trips.css">
+<div class="container search-page">
+  <nav aria-label="Đường dẫn" class="crumbs"><a href="/">Trang chủ</a><span>/</span><span>Tìm chuyến xe</span></nav>
+
+  <% if (mode === 'landing') { %>
+    <section class="hero-search-card">
+      <h1 class="h2 mb-1">Tìm chuyến xe phù hợp</h1>
+      <p class="text-muted-2 mb-3">Chọn điểm đi, điểm đến và ngày khởi hành. Có thể đặt vé không cần đăng nhập.</p>
+      <%- include('_search-form', { p: p, formErrors: {} }) %>
+    </section>
+    <% if (popular && popular.length) { %>
+    <section class="mt-4" aria-labelledby="popTitle">
+      <h2 class="h5 mb-3" id="popTitle">Gợi ý tuyến phổ biến</h2>
+      <div class="row g-3">
+        <% popular.forEach(function (r) { %>
+        <div class="col-12 col-md-4"><a class="pop-card surface" href="/search<%= qs({ from: r.from_station, from_ref: 's:' + r.from_id, to: r.to_station, to_ref: 's:' + r.to_id, date: p.date }) %>">
+          <div class="pop-route"><%= r.from_province %> <%- icon('arrow-right', '', 18) %> <%= r.to_province %></div>
+          <div class="text-muted-2 small"><%= r.from_station %> → <%= r.to_station %></div>
+          <div class="d-flex justify-content-between mt-3"><span class="small text-muted-2"><%= fmtDuration(r.duration) %> · <%= r.trips %> chuyến sắp tới</span><span class="fw-bold text-action">Từ <%= fmtMoney(r.min_price) %></span></div>
+        </a></div>
+        <% }); %>
+      </div>
+    </section>
+    <% } %>
+
+  <% } else if (mode === 'invalid') { %>
+    <%- include('_search-form', { p: p, formErrors: formErrors }) %>
+    <section class="surface mt-4 p-4" aria-live="polite">
+      <h2 class="h5">Địa điểm cần được xác nhận</h2>
+      <p class="text-muted-2 mb-2">Chúng tôi chưa tìm thấy địa điểm bạn nhập. Hãy chọn một gợi ý trong danh sách khi gõ.</p>
+      <% if (popular && popular.length) { %><div class="small text-muted-2">Thử: <% popular.forEach(function (r, i) { %><a href="/search<%= qs({ from: r.from_station, from_ref: 's:' + r.from_id, to: r.to_station, to_ref: 's:' + r.to_id, date: p.date }) %>"><%= r.from_province %> → <%= r.to_province %></a><%= i < popular.length - 1 ? ' · ' : '' %><% }); %></div><% } %>
+    </section>
+
+  <% } else { %>
+    <%- include('_search-form', { p: p, formErrors: {} }) %>
+    <header class="route-title">
+      <h1 class="route-h1"><span><%= p.from %></span> <%- icon('arrow-right', '', 26) %> <span><%= p.to %></span></h1>
+      <p class="text-muted-2 mb-0"><%= weekdayName(new Date(p.date + 'T12:00:00+07:00')) %>, <%= fmtDate(new Date(p.date + 'T12:00:00+07:00')) %> · Giờ Việt Nam (UTC+7)</p>
+    </header>
+    <nav class="day-strip" aria-label="Chọn ngày khởi hành">
+      <% days.forEach(function (d) { const dd = new Date(d.date + 'T12:00:00+07:00'); %>
+      <a class="day-chip <%= d.selected ? 'selected' : '' %>" href="/search<%= qs({ from: p.from, from_ref: p.from_ref, to: p.to, to_ref: p.to_ref, date: d.date, passengers: p.passengers }) %>" <%= d.selected ? 'aria-current=date' : '' %>>
+        <span class="dc-date"><%= weekdayName(dd) %>, <%= fmtDayMonth(dd) %></span>
+        <span class="dc-price"><%= d.trips ? 'Từ ' + fmtMoney(d.min_price) : 'Không có chuyến' %></span>
+      </a>
+      <% }); %>
+    </nav>
+    <div class="row g-4 mt-1">
+      <aside class="col-12 col-lg-3">
+        <button class="btn btn-outline-primary w-100 d-lg-none mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#filtersCollapse" aria-expanded="false" aria-controls="filtersCollapse"><%- icon('sliders-horizontal', '', 18) %> Bộ lọc</button>
+        <div class="collapse d-lg-block" id="filtersCollapse"><%- include('_filters', { p: p, facets: result.facets }) %></div>
+      </aside>
+      <section class="col-12 col-lg-9" id="results" aria-live="polite" aria-busy="false" data-endpoint="/search/results">
+        <%- include('_results', { result: result, qsBase: qsBase }) %>
+      </section>
+    </div>
+    <template id="skeletonTpl">
+      <div class="surface skeleton-card"><div class="sk sk-w40"></div><div class="d-flex gap-3 mt-3"><div class="sk sk-w20"></div><div class="sk sk-w20"></div><div class="sk sk-w20 ms-auto"></div></div></div>
+    </template>
+    <template id="errorTpl">
+      <div class="surface p-4 error-box">
+        <span class="err-circle"><%- icon('triangle-alert', '', 28) %></span>
+        <h2 class="h4 mt-3">Chưa thể tải danh sách chuyến</h2>
+        <p class="text-muted-2">Kết nối đang gián đoạn. Vui lòng thử lại.<br>Thông tin tìm kiếm và bộ lọc vẫn được giữ nguyên.</p>
+        <div class="d-flex gap-2"><button type="button" class="btn btn-primary" data-retry>Thử lại</button><a class="btn btn-outline-primary" href="/search">Quay lại tìm kiếm</a></div>
+      </div>
+    </template>
+  <% } %>
+</div>
+<script src="/js/trips/search.js"></script>

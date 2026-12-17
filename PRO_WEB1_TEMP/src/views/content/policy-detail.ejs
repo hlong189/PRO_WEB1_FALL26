@@ -1,0 +1,9 @@
+<a class="text-sm text-action hover:underline" href="/policies">← Tất cả chính sách</a>
+<h1 class="text-3xl font-bold text-primary mt-3 mb-4"><%= policy.title %></h1>
+<article class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm text-slate-700 leading-relaxed whitespace-pre-line"><%= policy.content %></article>
+<% if (/hủy/i.test(policy.title)) { %>
+<section class="mt-6 bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+  <h2 class="text-lg font-semibold text-primary mb-3">Mốc hoàn tiền khi hủy vé</h2>
+  <ul class="space-y-1 text-sm"><li>Từ 24 giờ trở lên trước giờ khởi hành: <strong class="text-green-700">hoàn 100%</strong></li><li>Từ 6 đến dưới 24 giờ: <strong class="text-amber-700">hoàn 50%</strong></li><li>Dưới 6 giờ: <strong class="text-red-700">không hoàn tiền</strong></li></ul>
+</section>
+<% } %>

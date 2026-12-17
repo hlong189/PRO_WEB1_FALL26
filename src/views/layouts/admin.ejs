@@ -25,10 +25,6 @@
         </div>
       </div>
       <main id="main" class="admin-content">
-<<<<<<< HEAD
-        <%- include('../partials/flash') %>
-=======
->>>>>>> 440519b (Cap nhat source code moi)
         <div id="ajax-alert-box"></div>
         <%- body %>
       </main>
@@ -38,17 +34,6 @@
   <%- include('../partials/scripts') %>
   <script>
     document.getElementById('adminSidebarToggle')?.addEventListener('click', function () { document.getElementById('adminSidebar').classList.toggle('open'); });
-<<<<<<< HEAD
-    // Helper gọi API AJAX thống nhất
-    async function apiRequest(url, method = 'GET', body = null) {
-      const options = {
-        method,
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
-      };
-      if (body) options.body = JSON.stringify(body);
-      const res = await fetch(url, options);
-      const data = await res.json();
-=======
     // Thông báo flash từ server (các biểu mẫu gửi theo kiểu form, ví dụ chuyến xe)
     const SERVER_FLASH = <%- JSON.stringify({ success: (typeof successMessages !== 'undefined' ? successMessages : []), error: (typeof errorMessages !== 'undefined' ? errorMessages : []) }).replace(/</g, '\\u003c') %>;
     document.addEventListener('DOMContentLoaded', () => {
@@ -89,29 +74,14 @@
       if (body) options.body = JSON.stringify(body);
       let res, data;
       try { res = await fetch(url, options); data = await res.json(); } catch (e) { throw new Error('Không kết nối được máy chủ. Vui lòng thử lại.'); }
->>>>>>> 440519b (Cap nhat source code moi)
       if (!res.ok || !data.success) {
         const detail = data.errors?.length ? ': ' + data.errors.map(e => e.message).join(', ') : '';
         throw new Error((data.message || 'Thao tác thất bại') + detail);
       }
-<<<<<<< HEAD
-      return data;
-    }
-
-    function showAlert(message, type = 'danger') {
-      document.getElementById('ajax-alert-box').innerHTML = `
-        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
-          ${message}
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>`;
-    }
-  </script>
-=======
       if (method !== 'GET' && !opts.silent) { const msg = successText(url, method); if (opts.reload === false) toast(msg); else toastNext(msg); }
       return data;
     }
 </script>
->>>>>>> 440519b (Cap nhat source code moi)
   <script>
     // Ô lọc nhanh cho mọi bảng danh sách trong trang quản trị
     document.querySelectorAll('.admin-content table').forEach(function (t) {

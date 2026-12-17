@@ -23,11 +23,7 @@
     document.getElementById('btn-confirm-delete')?.addEventListener('click', async () => {
       if (!pendingDeleteUrl) return;
       try {
-<<<<<<< HEAD
-        await apiRequest(pendingDeleteUrl, 'DELETE');
-=======
         await apiRequest(pendingDeleteUrl, 'DELETE');   // lưu thông báo "Xóa ... thành công" cho lần tải lại
->>>>>>> 440519b (Cap nhat source code moi)
         window.location.reload();
       } catch (err) {
         bootstrap.Modal.getInstance(document.getElementById('confirmDeleteModal')).hide();

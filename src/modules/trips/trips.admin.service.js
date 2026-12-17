@@ -141,8 +141,6 @@ async function alternativeBuses(busId, dep, arr, excludeTripId = 0) {
   );
 }
 
-<<<<<<< HEAD
-=======
 
 /* ----------------------------- Tính khả thi của xe (vị trí + thời gian nghỉ) ----------------------------- */
 
@@ -199,7 +197,6 @@ async function assertBusFeasible(client, d, excludeId = 0) {
   if (other.length) throw E.validation([{ field: 'bus_id', message: other[0].message }]);
 }
 
->>>>>>> 440519b (Cap nhat source code moi)
 /* ----------------------------- Đọc 1 chuyến ----------------------------- */
 
 async function getForAdmin(id) {
@@ -309,10 +306,7 @@ async function createTrip(d) {
   return db.withTransaction(async (client) => {
     await validateRefs(client, d);
     if (d.departure_at.getTime() <= Date.now()) throw E.validation([{ field: 'departure_at', message: 'Giờ khởi hành phải ở tương lai' }]);
-<<<<<<< HEAD
-=======
     await assertBusFeasible(client, d, 0);
->>>>>>> 440519b (Cap nhat source code moi)
     const code = await nextTripCode(client, d.departure_at);
     let trip;
     try {
@@ -352,10 +346,7 @@ async function updateTrip(id, d) {
       if (!hasBookings && trip.status === 'active' && next.bus_id !== trip.bus_id) {
         throw E.unprocessable('TRIP_BUS_LOCKED', 'Chuyến đang mở bán, không thể đổi xe (đã sinh sơ đồ ghế). Hãy chuyển về bản nháp hoặc tạo chuyến mới.');
       }
-<<<<<<< HEAD
-=======
       if (!hasBookings) await assertBusFeasible(client, next, id);
->>>>>>> 440519b (Cap nhat source code moi)
       try {
         await client.query('SAVEPOINT upd');
         await db.query(
@@ -425,12 +416,9 @@ module.exports = {
   formOptions,
   routeDefaults,
   findBusConflicts,
-<<<<<<< HEAD
-=======
   busProblems,
   busOptions,
   MIN_REST_MINUTES,
->>>>>>> 440519b (Cap nhat source code moi)
   alternativeBuses,
   getForAdmin,
   publishChecklist,

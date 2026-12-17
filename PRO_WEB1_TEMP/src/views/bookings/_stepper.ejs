@@ -1,0 +1,6 @@
+<%# Biến: step (1..4) %>
+<ol class="bk-steps" aria-label="Các bước đặt vé">
+  <% ['Chọn ghế', 'Thông tin hành khách', 'Thanh toán', 'Hoàn tất'].forEach(function (t, i) { %>
+  <li class="<%= i + 1 === step ? 'current' : i + 1 < step ? 'done' : '' %>"<%= i + 1 === step ? ' aria-current=step' : '' %>><span class="n"><%= i + 1 %></span> <%= t %></li>
+  <% }); %>
+</ol>

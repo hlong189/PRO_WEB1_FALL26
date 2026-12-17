@@ -17,10 +17,7 @@ web.get('/admin/trips', requireAdmin, adm.indexPage);
 web.get('/admin/trips/new', requireAdmin, adm.newPage);
 web.post('/admin/trips', requireAdmin, adm.createAction);
 web.get('/admin/trips/route-defaults', requireAdmin, adm.routeDefaults);
-<<<<<<< HEAD
-=======
 web.get('/admin/trips/bus-options', requireAdmin, adm.busOptions);
->>>>>>> 440519b (Cap nhat source code moi)
 web.get('/admin/trips/bus-check', requireAdmin, adm.busCheck);
 web.get('/admin/trips/:id', requireAdmin, adm.showPage);
 web.get('/admin/trips/:id/edit', requireAdmin, adm.editPage);
@@ -40,12 +37,9 @@ api.get('/trips/:id/stops', ctrl.apiStops);
 /* ---- API quản trị ---- */
 api.get('/admin/trips', requireAdmin, adm.apiList);
 api.post('/admin/trips', requireAdmin, adm.apiCreate);
-<<<<<<< HEAD
-=======
 api.get('/admin/trips/route-defaults', requireAdmin, adm.routeDefaults);
 api.get('/admin/trips/bus-check', requireAdmin, adm.busCheck);
 api.get('/admin/trips/bus-options', requireAdmin, adm.busOptions);
->>>>>>> 440519b (Cap nhat source code moi)
 api.get('/admin/trips/:id', requireAdmin, adm.apiGet);
 api.patch('/admin/trips/:id', requireAdmin, adm.apiUpdate);
 api.patch('/admin/trips/:id/status', requireAdmin, adm.apiStatus);

@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-<div class="container py-4" style="max-width:700px"><h1 class="h3">Hồ sơ của tôi</h1><div class="card p-4"><p><strong>Họ tên:</strong> <%= profile.full_name %></p><p><strong>Email:</strong> <%= profile.email %></p><p><strong>Điện thoại:</strong> <%= profile.phone || 'Chưa cập nhật' %></p><a href="/account/bookings">Lịch sử đặt vé</a></div></div>
-=======
 <link rel="stylesheet" href="/css/profile.css">
 <% const initials = String(profile.full_name || '?').trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase(); const roleVi = { customer: 'Khách hàng', staff: 'Nhân viên', admin: 'Quản trị viên' }; %>
 <div class="container pf-page">
@@ -115,4 +112,3 @@
   });
 })();
 </script>
->>>>>>> 440519b (Cap nhat source code moi)

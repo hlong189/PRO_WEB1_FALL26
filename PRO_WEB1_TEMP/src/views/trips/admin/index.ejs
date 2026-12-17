@@ -1,0 +1,64 @@
+<link rel="stylesheet" href="/css/trips.css">
+<% const C = list.counts; const f = filters; const tab = f.status || 'all';
+   const tabs = [['all', 'Tất cả', C.all], ['draft', 'Nháp', C.draft], ['active', 'Đang mở bán', C.active], ['departed', 'Đã xuất bến', C.departed], ['completed', 'Hoàn thành', C.completed], ['cancelled', 'Đã hủy', C.cancelled]];
+   const other = C.departed + C.completed + C.cancelled; %>
+<div class="admin-crumb"><a href="/admin">Vận hành</a> / Chuyến xe</div>
+<div class="admin-page-head">
+  <div><h1>Quản lý chuyến xe</h1><p class="text-muted-2 mb-0">Theo dõi lịch chạy, phương tiện và trạng thái mở bán.</p></div>
+  <a class="btn btn-primary btn-lg d-flex align-items-center gap-2" href="/admin/trips/new"><%- icon('plus', '', 20) %> Tạo chuyến xe</a>
+</div>
+
+<div class="stat-cards">
+  <div class="surface stat-card"><div class="lbl">Tổng số chuyến</div><div class="d-flex align-items-baseline gap-3"><span class="num"><%= list.month %></span><span class="hint">Trong tháng <%= list.monthLabel %></span></div></div>
+  <div class="surface stat-card"><div class="lbl">Đang mở bán</div><div class="d-flex align-items-baseline gap-3"><span class="num blue"><%= C.active %></span><span class="hint">Sẵn sàng nhận đặt vé</span></div></div>
+  <div class="surface stat-card"><div class="lbl">Bản nháp</div><div class="d-flex align-items-baseline gap-3"><span class="num"><%= C.draft %></span><span class="hint">Cần hoàn tất cấu hình</span></div></div>
+  <div class="surface stat-card"><div class="lbl">Trạng thái khác</div><div class="d-flex align-items-baseline gap-3"><span class="num"><%= other %></span><span class="hint">Xuất bến, hoàn thành, hủy</span></div></div>
+</div>
+
+<form class="surface p-3 p-lg-4 mb-3" method="get" action="/admin/trips" role="search" aria-label="Lọc chuyến xe">
+  <% if (f.status) { %><input type="hidden" name="status" value="<%= f.status %>"><% } %>
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-4"><label class="form-label" for="fq">Tìm chuyến</label>
+      <div class="position-relative"><input class="form-control pe-5" id="fq" name="q" value="<%= f.q %>" placeholder="Mã chuyến, tuyến, biển số..."><span class="position-absolute top-50 end-0 translate-middle-y pe-3 text-muted-2"><%- icon('search', '', 18) %></span></div></div>
+    <div class="col-12 col-md-3"><label class="form-label" for="froute">Tuyến đường</label>
+      <select class="form-select" id="froute" name="route_id"><option value="">Tất cả tuyến</option><% routes.forEach(function (r) { %><option value="<%= r.id %>" <%= String(f.route_id) === String(r.id) ? 'selected' : '' %>><%= r.name %></option><% }); %></select></div>
+    <div class="col-12 col-md-3"><label class="form-label" for="fdate">Ngày khởi hành</label><input type="date" class="form-control" id="fdate" name="date" value="<%= f.date %>"></div>
+    <div class="col-12 col-md-2"><button class="btn btn-primary w-100" type="submit">Áp dụng bộ lọc</button></div>
+  </div>
+</form>
+
+<section class="surface mb-3" style="overflow:hidden">
+  <nav class="tabs-bar" aria-label="Lọc theo trạng thái">
+    <% tabs.forEach(function (t) { %><a class="<%= tab === t[0] ? 'active' : '' %>" href="<%= qs({ q: f.q, route_id: f.route_id, date: f.date, status: t[0] === 'all' ? '' : t[0] }) %>" <%= tab === t[0] ? 'aria-current=page' : '' %>><%= t[1] %> (<%= t[2] %>)</a><% }); %>
+  </nav>
+  <% if (list.items.length === 0) { %>
+    <%- include('../../partials/empty-state', { emptyIcon: 'calendar-x', emptyTitle: 'Không có chuyến phù hợp', emptyText: 'Thử đổi bộ lọc hoặc tạo chuyến mới.', emptyAction: { href: '/admin/trips/new', label: 'Tạo chuyến xe' } }) %>
+  <% } else { %>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 trip-table">
+      <thead><tr><th>Mã chuyến</th><th>Tuyến đường</th><th>Khởi hành</th><th>Xe / Biển số</th><th>Giá vé</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr></thead>
+      <tbody>
+      <% list.items.forEach(function (t) { const nd = nextDayLabel(t.departure_at, t.arrival_at).replace(' ngày', ''); %>
+        <tr>
+          <td><a class="code" href="/admin/trips/<%= t.id %>"><%= t.trip_code || ('#' + t.id) %></a></td>
+          <td><div class="fw-semibold"><%= t.route_name %></div><div class="sub"><%= t.origin_province === t.destination_province ? 'Nội tỉnh' : 'Tuyến liên tỉnh' %></div></td>
+          <td><div class="fw-semibold"><%= fmtDate(t.departure_at) %></div><div class="sub"><%= fmtTime(t.departure_at) %> → <%= fmtTime(t.arrival_at) %> <%= nd %></div></td>
+          <td><div class="fw-semibold"><%= t.license_plate %></div><div class="sub"><%= t.bus_type === 'sleeper' ? t.seat_count + ' giường' : t.bus_type === 'limousine' ? t.seat_count + ' phòng' : t.seat_count + ' ghế' %></div></td>
+          <td class="fw-semibold"><%= fmtMoney(t.base_price) %></td>
+          <td><%- statusBadge('trip', t.status) %></td>
+          <td class="text-end text-nowrap">
+            <a class="icon-btn" href="/admin/trips/<%= t.id %>" aria-label="Xem chuyến <%= t.trip_code %>" title="Xem chi tiết"><%- icon('eye', '', 20) %></a>
+            <% if (t.status === 'draft' || t.status === 'active') { %><a class="icon-btn dark" href="/admin/trips/<%= t.id %>/edit" aria-label="Sửa chuyến <%= t.trip_code %>" title="Chỉnh sửa"><%- icon('pencil', '', 20) %></a><% } %>
+          </td>
+        </tr>
+      <% }); %>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-foot">
+    <div class="small text-muted-2">Hiển thị <%= (pg.page - 1) * pg.limit + 1 %>–<%= Math.min(pg.page * pg.limit, pg.total) %> trong <%= pg.total %> chuyến</div>
+    <%- include('../../partials/pagination', { pg: pg, baseQuery: baseQuery }) %>
+  </div>
+  <% } %>
+</section>
+<p class="small text-muted-2">Tất cả thời gian hiển thị theo múi giờ Việt Nam (UTC+7).</p>

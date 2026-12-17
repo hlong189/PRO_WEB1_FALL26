@@ -79,8 +79,6 @@ a.pop-card{text-decoration:none;color:var(--color-text);display:block;padding:20
 .auth-card .card{padding:28px}
 .auth-card h1{font-size:1.5rem;font-weight:700;color:var(--color-primary)}
 .news-list a{text-decoration:none}
-<<<<<<< HEAD
-=======
 
 /* Thông báo (toast) */
 .toast-box{position:fixed;top:16px;right:16px;z-index:3000;display:flex;flex-direction:column;gap:10px;max-width:min(420px,calc(100vw - 32px))}
@@ -94,4 +92,3 @@ a.pop-card{text-decoration:none;color:var(--color-text);display:block;padding:20
 
 /* Banner đổi phiên đăng nhập */
 .session-banner{position:fixed;left:0;right:0;top:0;z-index:4000;background:#B45309;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:.92rem;box-shadow:0 2px 8px rgba(0,0,0,.2)}
->>>>>>> 440519b (Cap nhat source code moi)

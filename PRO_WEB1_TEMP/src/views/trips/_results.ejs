@@ -1,0 +1,38 @@
+<%# Phần thay thế bằng AJAX: tiêu đề kết quả + danh sách + phân trang. Biến: result, p (=result.params), qsBase %>
+<% const R = result; const P = R.params; const from = (R.page || P.page); const pageStart = R.total ? (P.page - 1) * P.limit + 1 : 0; const pageEnd = Math.min(P.page * P.limit, R.total);
+   const filtersOn = P.price_min !== null || P.price_max !== null || P.slots.length || P.operators.length || P.bus_types.length || P.duration; %>
+<div class="results-head">
+  <h2 class="h5 mb-0" id="resultCount"><%= R.total %> chuyến phù hợp</h2>
+  <div class="d-flex align-items-center gap-2">
+    <label class="small text-muted-2" for="sortSelect">Sắp xếp</label>
+    <select class="form-select form-select-sm w-auto" id="sortSelect" name="sort" form="filterForm">
+      <option value="recommended" <%= P.sort === 'recommended' ? 'selected' : '' %>>Gợi ý</option>
+      <option value="earliest" <%= P.sort === 'earliest' ? 'selected' : '' %>>Giờ đi sớm nhất</option>
+      <option value="price_asc" <%= P.sort === 'price_asc' ? 'selected' : '' %>>Giá thấp nhất</option>
+      <option value="price_desc" <%= P.sort === 'price_desc' ? 'selected' : '' %>>Giá cao nhất</option>
+      <option value="seats_desc" <%= P.sort === 'seats_desc' ? 'selected' : '' %>>Nhiều chỗ trống nhất</option>
+    </select>
+  </div>
+</div>
+<% if (R.items.length === 0) { %>
+  <div class="surface empty-box">
+    <span class="empty-circle"><%- icon('search', '', 36) %></span>
+    <h3 class="h4">Chưa tìm thấy chuyến phù hợp</h3>
+    <p class="text-muted-2 mb-4">
+      <% if (filtersOn) { %>Không có chuyến khớp với khoảng giá và giờ đi bạn đã chọn.<br>Hãy thử bỏ bộ lọc hoặc chọn ngày khởi hành khác.
+      <% } else { %>Chưa có chuyến nào trong ngày này.<br>Hãy chọn ngày khởi hành khác hoặc thử một điểm đi/đến lân cận.<% } %>
+    </p>
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+      <% if (filtersOn) { %><a class="btn btn-primary" href="<%= qs({ from: P.from, from_ref: P.from_ref, to: P.to, to_ref: P.to_ref, date: P.date, passengers: P.passengers }) %>" data-reset-filters>Xóa tất cả bộ lọc</a><% } %>
+      <a class="btn btn-outline-primary" href="#searchForm" data-focus-date>Đổi ngày đi</a>
+    </div>
+  </div>
+<% } else { %>
+  <div class="trip-list">
+    <% R.items.forEach(function (t) { %><%- include('_trip-card', { t: t, p: P }) %><% }); %>
+  </div>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+    <div class="small text-muted-2">Hiển thị <%= pageStart %>–<%= pageEnd %> trong <%= R.total %> chuyến</div>
+    <%- include('../partials/pagination', { pg: { page: P.page, limit: P.limit, total: R.total }, baseQuery: qsBase }) %>
+  </div>
+<% } %>

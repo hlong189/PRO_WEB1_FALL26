@@ -4,10 +4,7 @@ const { pool } = require('./config/db');
 
 const app = createApp();
 const server = app.listen(config.port, () => console.log(`Server chạy tại ${config.baseUrl} (${config.env})`));
-<<<<<<< HEAD
-=======
 require('./services/mailer').verifyMail();
->>>>>>> 440519b (Cap nhat source code moi)
 
 require('./modules/bookings/bookings.jobs').start();
 

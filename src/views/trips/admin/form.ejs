@@ -62,10 +62,7 @@
             <% options.buses.forEach(function (b) { %><option value="<%= b.id %>" <%= String(F.bus_id) === String(b.id) ? 'selected' : '' %>><%= b.license_plate %> · <%= busLabel(b.bus_type, b.seat_count) %><%= b.operator ? ' · ' + b.operator : '' %></option><% }); %>
           </select>
           <% if (locked) { %><input type="hidden" name="bus_id" value="<%= F.bus_id %>"><% } %>
-<<<<<<< HEAD
-=======
           <div id="busHint" class="small text-muted-2 mt-1"></div>
->>>>>>> 440519b (Cap nhat source code moi)
           <div id="busStatus" aria-live="polite">
             <% if (hasConflict) { %><div class="err-text"><%- icon('triangle-alert', '', 16) %><span>Trùng lịch <%= fmtDayMonth(conflict.conflicts[0].departure_at) %>, <%= fmtTime(conflict.conflicts[0].departure_at) %> – <%= fmtDayMonth(conflict.conflicts[0].arrival_at) %>, <%= fmtTime(conflict.conflicts[0].arrival_at) %> · Chuyến <%= conflict.conflicts[0].trip_code %></span></div>
             <% } else if (e.bus_id) { %><div class="err-text"><%= e.bus_id %></div><% } %>

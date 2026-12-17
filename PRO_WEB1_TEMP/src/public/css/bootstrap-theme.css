@@ -1,0 +1,41 @@
+:root{
+  --bs-primary:#2563EB;--bs-primary-rgb:37,99,235;--bs-link-color:#1D4E89;--bs-link-hover-color:#12305A;
+  --bs-body-font-family:var(--font-sans);--bs-body-color:var(--color-text);--bs-body-bg:var(--color-bg);
+  --bs-border-color:var(--color-border);--bs-border-radius:var(--radius-sm);--bs-border-radius-lg:var(--radius-md);
+}
+.btn{font-weight:600;border-radius:var(--radius-sm)}
+.btn-primary{--bs-btn-bg:#2563EB;--bs-btn-border-color:#2563EB;--bs-btn-hover-bg:#1D4ED8;--bs-btn-hover-border-color:#1D4ED8;--bs-btn-active-bg:#1E40AF;--bs-btn-active-border-color:#1E40AF}
+.btn-accent{--bs-btn-color:#fff;--bs-btn-bg:#EA580C;--bs-btn-border-color:#EA580C;--bs-btn-hover-color:#fff;--bs-btn-hover-bg:#C2410C;--bs-btn-hover-border-color:#C2410C}
+.btn-outline-primary{--bs-btn-color:#1D4E89;--bs-btn-border-color:#1D4E89;--bs-btn-hover-bg:#1D4E89;--bs-btn-hover-border-color:#1D4E89}
+.form-control,.form-select{border-radius:var(--radius-sm);min-height:42px}
+.form-label{font-weight:500;font-size:.875rem}
+.card{border-radius:var(--radius-md);border-color:var(--color-border);box-shadow:var(--shadow-sm)}
+.table>:not(caption)>*>*{padding:.75rem}
+.table thead th{font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;color:var(--color-muted);background:#F1F4F9;border-bottom:1px solid var(--color-border)}
+.modal-content{border-radius:var(--radius-lg)}
+:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px}
+
+/* Lớp tiện ích dùng bởi các module */
+.num { font-variant-numeric: tabular-nums; }
+.badge-status { display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--font-size-sm); font-weight: 500; }
+.badge-success { background: var(--color-success-bg); color: var(--color-success); }
+.badge-warning { background: var(--color-warning-bg); color: var(--color-warning); }
+.badge-danger  { background: var(--color-danger-bg);  color: var(--color-danger); }
+.badge-info    { background: var(--color-info-bg);    color: var(--color-info); }
+.badge-neutral { background: var(--color-surface-muted); color: var(--color-text-secondary); }
+.navbar-brand-bar { background: var(--color-primary-900); }
+.stat-card .stat-value { font-size: 30px; font-weight: 700; line-height: 1.2; }
+.stat-card .stat-label { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+.progress { height: 10px; }
+/* chat widget */
+#chat-toggle { position: fixed; right: 20px; bottom: 20px; z-index: 1030; }
+#chat-panel { position: fixed; right: 20px; bottom: 80px; width: 360px; max-width: calc(100vw - 40px); z-index: 1030;
+  display: none; flex-direction: column; background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); height: 480px; }
+#chat-panel.open { display: flex; }
+#chat-log { flex: 1; overflow-y: auto; padding: 12px; }
+.chat-msg { margin-bottom: 8px; padding: 8px 12px; border-radius: 12px; max-width: 90%; white-space: pre-line; font-size: 14px; }
+.chat-msg.user { background: var(--color-primary-600); color: #fff; margin-left: auto; }
+.chat-msg.bot { background: var(--color-surface-muted); }
+
+
